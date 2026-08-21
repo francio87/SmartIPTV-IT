@@ -79,7 +79,7 @@ https://live02-seg.msf.cdn.mediaset.net/live/ch-kq/kq-clr.isml/index.m3u8
 https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/HGTV/CMAF/index.m3u8
 #EXTINF:-1 tvg-id="RaiScuola.it" tvg-chno="57" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/raiscuola.png" tvg-country="IT" tvg-language="Italiano" group-title="Rai" user-agent="HbbTV/1.6.1",Rai Scuola
 https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=747011&output=7&forceUserAgent=raiplayappletv
-#EXTINF:-1 tvg-id="RaiSport+HD.it" tvg-chno="58" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/raisport+hd.png" tvg-country="IT" tvg-language="Italiano" group-title="Rai" user-agent="HbbTV/1.6.1",Rai Sport + HD
+#EXTINF:-1 tvg-id="RaiSport.it" tvg-chno="58" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/raisport+hd.png" tvg-country="IT" tvg-language="Italiano" group-title="Rai" user-agent="HbbTV/1.6.1",Rai Sport + HD
 https://raisportuno3-live.akamaized.net/hls/live/2018008/raisportuno3/raisportuno3/playlist.m3u8
 #EXTINF:-1 tvg-id="DiscoveryTurbo.it" tvg-chno="59" tvg-logo="https://aurora-content-images.s3.eu-west-1.amazonaws.com/1767520317698_1765530818917_turbo-white.png" tvg-country="IT" tvg-language="Italiano" group-title="Discovery",Discovery Turbo
 https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/TURBO/CMAF/index.m3u8
