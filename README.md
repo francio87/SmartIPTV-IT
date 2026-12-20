@@ -50,6 +50,22 @@ https://siptv.app/mylist/
 
 Dopo un aggiornamento della playlist puo' essere necessario ricaricarla dall'app o riavviare Smart IPTV sul dispositivo.
 
+## Verifica canali
+
+`check.py` controlla playlist e stream senza dipendenze (Python 3.8+, solo libreria standard):
+
+```bash
+python3 check.py              # report su stdout
+python3 check.py --telegram   # notifica solo quando il report cambia
+                              # (env TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
+python3 check.py --help       # opzioni
+```
+
+Segnala stream rotti, DRM, `tvg-chno`/`tvg-id`/URL duplicati e token in scadenza.
+Per evitare falsi positivi ritenta i canali falliti, usa `ffprobe` (se installato) come seconda verifica,
+scarta il run se manca la rete o fallisce oltre meta' dei canali, e segnala un canale solo dopo
+2 run consecutivi falliti (`--confirm`). Exit code: `0` ok, `1` problemi, `2` esito non affidabile.
+
 ## Note
 
 La disponibilita' degli stream puo' cambiare nel tempo

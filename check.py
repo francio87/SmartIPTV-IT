@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Verifica autonoma di iptv-it.m3u. Solo stdlib Python 3.8+, nessuna AI.
+
+Uso:   python3 check.py                  # report su stdout
+       python3 check.py --telegram       # + notifica (env TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
+       python3 check.py --changes-only   # stdout solo se il report cambia (scheduler, cron)
+Exit:  0 nessun problema confermato, 1 problemi confermati, 2 esito non affidabile (rete).
+
+Anti falsi positivi:
+  - controllo connessione prima di iniziare: se offline, nessun report;
+  - ogni stream: playlist -> variante -> segmento, con verifica dei byte (TS/fMP4/AAC);
+  - AES-128 standard con chiave scaricabile = OK; DRM (SAMPLE-AES, Widevine, FairPlay) = rotto;
+  - un canale fallito viene ritentato (default 2 volte, a 60s di distanza);
+  - se fallisce ancora, ffprobe (se installato) fa da seconda opinione;
+  - se fallisce piu' del 50% dei canali, il problema e' locale: run scartato;
+  - un canale e' "rotto" solo dopo N run consecutivi falliti (default 2, stato in .check-state.json).
+"""
+import argparse
+import concurrent.futures as cf
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime
+
+DEFAULT_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36"
+CANARIES = ["https://www.google.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace", "https://www.rai.it/"]
+TIMEOUT = 20
+
+
+class Bad(Exception):
+    pass
+
+
+def fetch(url, ua, limit):
+    req = urllib.request.Request(url, headers={"User-Agent": ua})
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return r.geturl(), r.read(limit)
+    except urllib.error.HTTPError as e:
+        raise Bad(f"HTTP {e.code}")
+    except urllib.error.URLError as e:
+        raise Bad(f"rete: {e.reason}")
+    except (TimeoutError, OSError) as e:
+        raise Bad(f"rete: {e}")
+
+
+def parse(path):
+    if path.startswith(("http://", "https://")):
+        text = fetch(path, DEFAULT_UA, 5_000_000)[1].decode("utf-8-sig")
+    else:
+        text = open(path, encoding="utf-8-sig").read()
+    lines = [l.strip() for l in text.splitlines()]
+    chans, errs = [], []
+    if not lines or not lines[0].startswith("#EXTM3U"):
+        errs.append("header #EXTM3U mancante")
+    for i, l in enumerate(lines):
+        if not l.startswith("#EXTINF"):
+            continue
+        m = re.match(r"#EXTINF:-?\d+(.*),(.+)$", l)
+        if not m:
+            errs.append(f"riga {i + 1}: #EXTINF malformato")
+            continue
+        url = lines[i + 1] if i + 1 < len(lines) else ""
+        name = m.group(2).strip()
+        if not url.startswith(("http://", "https://")):
+            errs.append(f"{name}: URL mancante dopo riga {i + 1}")
+            continue
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
+        chans.append(dict(attrs, name=name, url=url))
+    return chans, errs
+
+
+def lint(chans):
+    errs = []
+    for key in ("tvg-chno", "tvg-id", "url"):
+        seen = {}
+        for c in chans:
+            if c.get(key):
+                seen.setdefault(c[key], []).append(c["name"])
+        errs += [f"{key} duplicato {k if key != 'url' else ''}: {', '.join(v)}".replace("  ", " ")
+                 for k, v in seen.items() if len(v) > 1]
+    for c in chans:
+        missing = [k for k in ("tvg-id", "tvg-chno", "tvg-logo", "group-title") if not c.get(k)]
+        if missing:
+            errs.append(f"{c['name']}: manca {', '.join(missing)}")
+    return errs
+
+
+def tokens(chans, warn_days):
+    out, now = [], time.time()
+    for c in chans:
+        for exp in re.findall(r"(?:^|[?&~])exp=(\d{9,11})", c["url"]):
+            days = (int(exp) - now) / 86400
+            if days < warn_days:
+                when = datetime.fromtimestamp(int(exp)).strftime("%Y-%m-%d")
+                out.append(f"{c['name']}: token {'SCADUTO' if days < 0 else 'scade'} {when}")
+    return out
+
+
+def check_keys(text, url, ua):
+    """True se i segmenti sono cifrati AES-128 con chiave scaricabile; Bad se DRM o chiave non valida."""
+    enc = False
+    for line in set(re.findall(r"#EXT-X-KEY:(.*)", text)):
+        a = {k: v.strip('"') for k, v in re.findall(r'([A-Z-]+)=("[^"]*"|[^,]*)', line)}
+        method, fmt = a.get("METHOD", "NONE"), a.get("KEYFORMAT", "identity")
+        if method == "NONE":
+            continue
+        if method != "AES-128" or fmt != "identity":
+            raise Bad(f"DRM ({method}, {fmt}): non riproducibile")
+        _, key = fetch(urllib.parse.urljoin(url, a.get("URI", "")), ua, 64)
+        if len(key) != 16:
+            raise Bad("chiave AES-128 non valida")
+        enc = True
+    return enc
+
+
+def valid_segment(b):
+    return (
+        (b[:1] == b"\x47" and (len(b) < 189 or b[188:189] == b"\x47"))  # MPEG-TS
+        or b[:3] == b"ID3"  # audio impacchettato
+        or (len(b) > 1 and b[0] == 0xFF and b[1] & 0xF0 == 0xF0)  # AAC ADTS
+        or b[4:8] in (b"ftyp", b"styp", b"moof", b"sidx", b"emsg", b"prft")  # fMP4
+    )
+
+
+def check_media(url, ua, text=None):
+    if text is None:
+        url, body = fetch(url, ua, 2_000_000)
+        text = body.decode("utf-8", "replace")
+    if "#EXTM3U" not in text[:200]:
+        raise Bad("non e' una playlist HLS")
+    enc = check_keys(text, url, ua)
+    segs = [l.strip() for l in text.splitlines() if l.strip() and not l.startswith("#")]
+    if not segs:
+        raise Bad("playlist senza segmenti")
+    seg = segs[-2] if len(segs) > 1 else segs[-1]  # vicino al live edge, gia' pubblicato
+    _, b = fetch(urllib.parse.urljoin(url, seg), ua, 188 * 200)
+    if not b:
+        raise Bad("segmento vuoto")
+    if not enc and not valid_segment(b):  # ponytail: segmenti AES-128 non decifrabili con stdlib, basta chiave valida
+        raise Bad("segmento non riconosciuto (non e' video/audio)")
+
+
+def check_channel(c):
+    ua = c.get("user-agent") or DEFAULT_UA
+    url, body = fetch(c["url"], ua, 2_000_000)
+    text = body.decode("utf-8", "replace")
+    if "#EXTM3U" not in text[:200]:
+        raise Bad("non e' una playlist HLS")
+    if "#EXT-X-STREAM-INF" not in text:
+        return check_media(url, ua, text)
+    lines = text.splitlines()
+    variants = [urllib.parse.urljoin(url, lines[i + 1].strip()) for i, l in enumerate(lines[:-1])
+                if l.startswith("#EXT-X-STREAM-INF")]
+    errors = []
+    for v in variants:  # ponytail: basta una variante valida; tracce audio separate non verificate
+        try:
+            return check_media(v, ua)
+        except Bad as e:
+            errors.append(str(e))
+    raise Bad(f"nessuna variante funzionante ({errors[0] if errors else 'lista vuota'})")
+
+
+def ffprobe_ok(c):
+    exe = shutil.which("ffprobe")
+    if not exe:
+        return False
+    cmd = [exe, "-v", "error", "-rw_timeout", "15000000", "-user_agent", c.get("user-agent") or DEFAULT_UA,
+           "-show_entries", "stream=codec_type", "-of", "csv=p=0", c["url"]]
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=60).stdout
+    except subprocess.TimeoutExpired:
+        return False
+    return "video" in out or "audio" in out
+
+
+def run_checks(chans, retries, wait, workers):
+    def one(c):
+        try:
+            check_channel(c)
+            return None
+        except Bad as e:
+            return str(e)
+        except Exception as e:  # mai crashare per un canale
+            return f"errore inatteso: {e}"
+
+    fails = {}
+    pending = chans
+    for attempt in range(retries + 1):
+        if attempt:
+            time.sleep(wait)
+        with cf.ThreadPoolExecutor(workers) as ex:
+            res = list(ex.map(one, pending))
+        fails = {c["url"]: r for c, r in zip(pending, res) if r}
+        pending = [c for c in pending if c["url"] in fails]
+        if not pending:
+            break
+    for c in pending:  # seconda opinione; ffprobe ignora il DRM solo a volte, quindi il DRM resta rotto
+        if not fails[c["url"]].startswith("DRM") and ffprobe_ok(c):
+            del fails[c["url"]]
+    return fails
+
+
+def online():
+    for u in CANARIES:
+        try:
+            fetch(u, DEFAULT_UA, 1024)
+            return True
+        except Bad:
+            pass
+    return False
+
+
+def telegram(text):
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat:
+        sys.exit("TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID richiesti per --telegram")
+    for i in range(0, len(text), 4000):
+        data = urllib.parse.urlencode({"chat_id": chat, "text": text[i:i + 4000]}).encode()
+        urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=TIMEOUT)
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--playlist", default=os.path.join(here, "iptv-it.m3u"), help="file locale o URL")
+    ap.add_argument("--state", default=os.path.join(here, ".check-state.json"))
+    ap.add_argument("--confirm", type=int, default=2, help="run consecutivi falliti prima di segnalare (default 2)")
+    ap.add_argument("--retries", type=int, default=2)
+    ap.add_argument("--retry-wait", type=int, default=60, help="secondi tra i tentativi")
+    ap.add_argument("--warn-days", type=int, default=30, help="avvisa token in scadenza entro N giorni")
+    ap.add_argument("--max-fail-ratio", type=float, default=0.5)
+    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--telegram", action="store_true", help="notifica solo quando il report cambia")
+    ap.add_argument("--changes-only", action="store_true",
+                    help="stdout vuoto salvo report cambiato (per scheduler che inoltrano lo stdout)")
+    a = ap.parse_args()
+
+    chans, errs = parse(a.playlist)
+    errs += lint(chans)
+    toks = tokens(chans, a.warn_days)
+
+    if not online():
+        if not a.changes_only:
+            print("Nessuna connessione internet: controllo stream saltato, nessun report.")
+        return 2
+    fails = run_checks(chans, a.retries, a.retry_wait, a.workers)
+    if chans and len(fails) / len(chans) > a.max_fail_ratio:
+        if not a.changes_only:
+            print(f"{len(fails)}/{len(chans)} canali falliti: probabile problema di rete locale, run scartato.")
+        return 2
+
+    try:
+        state = json.load(open(a.state))
+    except (OSError, ValueError):
+        state = {}
+    prev = state.get("fails", {})
+    names = {c["url"]: c["name"] for c in chans}
+    cur = {u: {"n": prev.get(u, {}).get("n", 0) + 1, "reason": r} for u, r in fails.items()}
+    bad = sorted(names[u] for u, v in cur.items() if v["n"] >= a.confirm)
+    broken = [f"{names[u]}: {v['reason']} ({v['n']} run)" for u, v in cur.items() if v["n"] >= a.confirm]
+    watch = [f"{names[u]}: {v['reason']} ({v['n']}/{a.confirm})" for u, v in cur.items() if v["n"] < a.confirm]
+    recovered = [names[u] for u, v in prev.items() if u in names and u not in cur and v["n"] >= a.confirm]
+
+    sections = [("STREAM ROTTI", broken), ("TORNATI OK", recovered), ("PLAYLIST", errs), ("TOKEN", toks)]
+    body = "\n".join(f"\n{t}\n" + "\n".join(f"  - {x}" for x in xs) for t, xs in sections if xs)
+    report = f"SmartIPTV-IT: {len(chans) - len(fails)}/{len(chans)} stream OK{body}"
+    notify = a.telegram or a.changes_only
+    key = json.dumps([bad, recovered, errs, toks]) if body else ""  # senza contatori/motivi: niente rinotifiche
+    changed = bool(key) and key != state.get("notified")
+    if not a.changes_only:
+        print(report + ("\n\nIN OSSERVAZIONE (non segnalati)\n" + "\n".join(f"  - {x}" for x in watch) if watch else ""))
+    elif changed:
+        print(report)
+    if a.telegram and changed:
+        telegram(report)
+    state.update(fails=cur, notified=key if notify else state.get("notified"),
+                 last_run=datetime.now().isoformat(timespec="seconds"))
+    json.dump(state, open(a.state, "w"), indent=1)
+    return 1 if broken or errs or toks else 0
+
+
+def _selftest():
+    assert valid_segment(b"\x47" + b"\0" * 187 + b"\x47")
+    assert valid_segment(b"\0\0\0\x18ftypiso6") and valid_segment(b"ID3\x04") and valid_segment(b"\xff\xf1")
+    assert not valid_segment(b"<html>") and not valid_segment(b"\x13\x37" * 100)
+    assert check_keys("#EXT-X-KEY:METHOD=NONE", "", "") is False
+    for drm in ('#EXT-X-KEY:METHOD=SAMPLE-AES,URI="skd://x"', '#EXT-X-KEY:METHOD=AES-128,KEYFORMAT="com.widevine",URI="x"'):
+        try:
+            check_keys(drm, "", "")
+            raise AssertionError(drm)
+        except Bad as e:
+            assert str(e).startswith("DRM")
+    c = [{"name": "A", "url": "u1", "tvg-chno": "1"}, {"name": "B", "url": "u2", "tvg-chno": "1"}]
+    assert any("tvg-chno duplicato 1" in e for e in lint(c))
+    assert tokens([{"name": "T", "url": "x?hdnts=st=1~exp=1000000000~acl"}], 30)[0].startswith("T: token SCADUTO")
+    print("selftest ok")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--selftest"]:
+        _selftest()
+        sys.exit(0)
+    sys.exit(main())
