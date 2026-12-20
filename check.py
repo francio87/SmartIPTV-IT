@@ -4,6 +4,7 @@
 Uso:   python3 check.py                  # report su stdout
        python3 check.py --telegram       # + notifica (env TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
        python3 check.py --changes-only   # stdout solo se il report cambia (scheduler, cron)
+       python3 check.py --diff OLD NEW   # canali aggiunti/rimossi/modificati (file o URL), in markdown
 Exit:  0 nessun problema confermato, 1 problemi confermati, 2 esito non affidabile (rete).
 
 Anti falsi positivi:
@@ -335,6 +336,26 @@ def main():
     return 1 if broken or errs or numbering or toks else 0
 
 
+def diff(old, new):
+    """Canali aggiunti/rimossi/modificati tra due playlist (chiave tvg-id, poi nome), in markdown."""
+    key = lambda c: c.get("tvg-id") or c["name"]
+    o, n = {key(c): c for c in old}, {key(c): c for c in new}
+    fields = ("name", "tvg-chno", "url", "tvg-logo", "group-title", "user-agent")
+    row = lambda c: f"| {c.get('tvg-chno', '')} | {c['name']} |"
+    added = [row(n[k]) for k in n if k not in o]
+    removed = [row(o[k]) for k in o if k not in n]
+    changed = [f"| {n[k].get('tvg-chno', '')} | {n[k]['name']} | "
+               + ", ".join(f if f == "url" else f"{f}: {o[k].get(f, '-')} → {n[k].get(f, '-')}"
+                           for f in fields if o[k].get(f) != n[k].get(f)) + " |"
+               for k in n if k in o and any(o[k].get(f) != n[k].get(f) for f in fields)]
+    out = []
+    for title, rows, head in (("Aggiunti", added, "| LCN | Canale |\n|---|---|"),
+                              ("Rimossi", removed, "| LCN | Canale |\n|---|---|"),
+                              ("Modificati", changed, "| LCN | Canale | Cosa |\n|---|---|---|")):
+        out.append(f"**{title} ({len(rows)})**" + (f"\n\n{head}\n" + "\n".join(rows) if rows else ": nessuno"))
+    return "\n\n".join(out)
+
+
 def _selftest():
     assert valid_segment(b"\x47" + b"\0" * 187 + b"\x47")
     assert valid_segment(b"\0\0\0\x18ftypiso6") and valid_segment(b"ID3\x04") and valid_segment(b"\xff\xf1")
@@ -353,10 +374,18 @@ def _selftest():
     assert lcn_check([{"name": "A", "tvg-id": "A.it", "tvg-chno": "1"}], rows) == []
     assert "LCN ufficiale 1" in lcn_check([{"name": "A", "tvg-id": "A.it", "tvg-chno": "9"}], rows)[0]
     assert "assente" in lcn_check([{"name": "B", "tvg-id": "B.it", "tvg-chno": "2"}], rows)[0]
+    a = [{"name": "A", "tvg-id": "a", "tvg-chno": "1", "url": "u"}, {"name": "B", "tvg-id": "b", "url": "u"}]
+    b = [{"name": "A", "tvg-id": "a", "tvg-chno": "2", "url": "u2"}, {"name": "C", "tvg-id": "c", "url": "u"}]
+    d = diff(a, b)
+    assert "Aggiunti (1)" in d and "| C |" in d and "Rimossi (1)" in d and "| B |" in d
+    assert "tvg-chno: 1 → 2, url" in d
     print("selftest ok")
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--diff"] and len(sys.argv) == 4:
+        print(diff(parse(sys.argv[2])[0], parse(sys.argv[3])[0]))
+        sys.exit(0)
     if sys.argv[1:] == ["--selftest"]:
         _selftest()
         sys.exit(0)

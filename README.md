@@ -58,6 +58,7 @@ Dopo un aggiornamento della playlist puo' essere necessario ricaricarla dall'app
 python3 check.py              # report su stdout
 python3 check.py --telegram   # notifica solo quando il report cambia
                               # (env TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
+python3 check.py --diff OLD NEW  # canali aggiunti/rimossi/modificati tra due playlist
 python3 check.py --help       # opzioni
 ```
 
