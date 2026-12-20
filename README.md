@@ -34,7 +34,7 @@ Le entry sono curate per funzionare bene con Smart IPTV e includono, dove dispon
 | Campo | Uso |
 | --- | --- |
 | `tvg-id` | identificativo EPG |
-| `tvg-chno` | numero canale, preferendo la LCN DTT italiana e usando Tivusat come fallback quando manca una LCN terrestre attuale |
+| `tvg-chno` | LCN ufficiale del digitale terrestre nazionale ([tabella MIMIT](https://www.mimit.gov.it/it/comunicazioni/televisione/fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali), riportata in [`lcn.csv`](lcn.csv)); per le radio con video si usa la LCN radio (7xx) |
 | `tvg-logo` | logo del canale |
 | `tvg-country` | paese |
 | `tvg-language` | lingua |
@@ -61,7 +61,8 @@ python3 check.py --telegram   # notifica solo quando il report cambia
 python3 check.py --help       # opzioni
 ```
 
-Segnala stream rotti, DRM, `tvg-chno`/`tvg-id`/URL duplicati e token in scadenza.
+Segnala stream rotti, DRM, `tvg-chno`/`tvg-id`/URL duplicati, token in scadenza, numeri diversi da `lcn.csv`
+e nuove tabelle LCN pubblicate dal MIMIT non ancora recepite.
 Per evitare falsi positivi ritenta i canali falliti, usa `ffprobe` (se installato) come seconda verifica,
 scarta il run se manca la rete o fallisce oltre meta' dei canali, e segnala un canale solo dopo
 2 run consecutivi falliti (`--confirm`). Exit code: `0` ok, `1` problemi, `2` esito non affidabile.

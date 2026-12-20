@@ -14,9 +14,12 @@ Anti falsi positivi:
   - se fallisce ancora, ffprobe (se installato) fa da seconda opinione;
   - se fallisce piu' del 50% dei canali, il problema e' locale: run scartato;
   - un canale e' "rotto" solo dopo N run consecutivi falliti (default 2, stato in .check-state.json).
+Numerazione: confronta tvg-chno con lcn.csv (tabella LCN ufficiale MIMIT) e avvisa se il MIMIT
+pubblica una tabella nuova non ancora recepita.
 """
 import argparse
 import concurrent.futures as cf
+import csv
 import json
 import os
 import re
@@ -32,6 +35,8 @@ from datetime import datetime
 DEFAULT_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36"
 CANARIES = ["https://www.google.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace", "https://www.rai.it/"]
 TIMEOUT = 20
+MIMIT_PAGE = ("https://www.mimit.gov.it/it/comunicazioni/televisione/"
+              "fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali")
 
 
 class Bad(Exception):
@@ -51,12 +56,15 @@ def fetch(url, ua, limit):
         raise Bad(f"rete: {e}")
 
 
-def parse(path):
+def read_text(path):
     if path.startswith(("http://", "https://")):
-        text = fetch(path, DEFAULT_UA, 5_000_000)[1].decode("utf-8-sig")
-    else:
-        text = open(path, encoding="utf-8-sig").read()
-    lines = [l.strip() for l in text.splitlines()]
+        return fetch(path, DEFAULT_UA, 5_000_000)[1].decode("utf-8-sig")
+    with open(path, encoding="utf-8-sig") as f:
+        return f.read()
+
+
+def parse(path):
+    lines = [l.strip() for l in read_text(path).splitlines()]
     chans, errs = [], []
     if not lines or not lines[0].startswith("#EXTM3U"):
         errs.append("header #EXTM3U mancante")
@@ -91,6 +99,39 @@ def lint(chans):
         if missing:
             errs.append(f"{c['name']}: manca {', '.join(missing)}")
     return errs
+
+
+def load_lcn(path):
+    """lcn.csv (tvg-id, lcn, marchio, fonte): numerazione ufficiale MIMIT. Assente = controllo saltato."""
+    try:
+        return list(csv.DictReader(read_text(path).splitlines()))
+    except (OSError, Bad):
+        return []
+
+
+def lcn_check(chans, rows):
+    ref = {r["tvg-id"]: r["lcn"] for r in rows}
+    errs = []
+    for c in chans:
+        want = ref.get(c.get("tvg-id"))
+        if want is None:
+            errs.append(f"{c['name']}: tvg-id {c.get('tvg-id')} assente in lcn.csv")
+        elif c.get("tvg-chno") != want:
+            errs.append(f"{c['name']}: tvg-chno {c.get('tvg-chno')}, LCN ufficiale {want}")
+    return errs
+
+
+def mimit_new(rows):
+    """Tabelle LCN pubblicate dal MIMIT e non ancora recepite in lcn.csv (colonna fonte)."""
+    try:
+        html = fetch(MIMIT_PAGE, DEFAULT_UA, 2_000_000)[1].decode("utf-8", "replace")
+    except Bad:
+        return []  # sito irraggiungibile: nessun avviso, si riprova al prossimo run
+    pdfs = set(re.findall(r'/(LCN_[^/"]+\.pdf)', html))
+    if not pdfs:
+        return ["pagina MIMIT cambiata: nessuna tabella LCN trovata, verificare a mano"]
+    known = {r["fonte"] for r in rows}
+    return [f"nuova tabella LCN MIMIT da recepire: {p}" for p in sorted(pdfs - known)]
 
 
 def tokens(chans, warn_days):
@@ -231,6 +272,7 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--playlist", default=os.path.join(here, "iptv-it.m3u"), help="file locale o URL")
+    ap.add_argument("--lcn", help="numerazione ufficiale (default: lcn.csv accanto alla playlist)")
     ap.add_argument("--state", default=os.path.join(here, ".check-state.json"))
     ap.add_argument("--confirm", type=int, default=2, help="run consecutivi falliti prima di segnalare (default 2)")
     ap.add_argument("--retries", type=int, default=2)
@@ -246,11 +288,16 @@ def main():
     chans, errs = parse(a.playlist)
     errs += lint(chans)
     toks = tokens(chans, a.warn_days)
+    lcn_rows = load_lcn(a.lcn or (urllib.parse.urljoin(a.playlist, "lcn.csv") if "://" in a.playlist
+                                  else os.path.join(os.path.dirname(os.path.abspath(a.playlist)), "lcn.csv")))
+    numbering = lcn_check(chans, lcn_rows) if lcn_rows else []
 
     if not online():
         if not a.changes_only:
             print("Nessuna connessione internet: controllo stream saltato, nessun report.")
         return 2
+    if lcn_rows:
+        numbering += mimit_new(lcn_rows)
     fails = run_checks(chans, a.retries, a.retry_wait, a.workers)
     if chans and len(fails) / len(chans) > a.max_fail_ratio:
         if not a.changes_only:
@@ -269,11 +316,12 @@ def main():
     watch = [f"{names[u]}: {v['reason']} ({v['n']}/{a.confirm})" for u, v in cur.items() if v["n"] < a.confirm]
     recovered = [names[u] for u, v in prev.items() if u in names and u not in cur and v["n"] >= a.confirm]
 
-    sections = [("STREAM ROTTI", broken), ("TORNATI OK", recovered), ("PLAYLIST", errs), ("TOKEN", toks)]
+    sections = [("STREAM ROTTI", broken), ("TORNATI OK", recovered), ("PLAYLIST", errs), ("NUMERAZIONE", numbering),
+                ("TOKEN", toks)]
     body = "\n".join(f"\n{t}\n" + "\n".join(f"  - {x}" for x in xs) for t, xs in sections if xs)
     report = f"SmartIPTV-IT: {len(chans) - len(fails)}/{len(chans)} stream OK{body}"
     notify = a.telegram or a.changes_only
-    key = json.dumps([bad, recovered, errs, toks]) if body else ""  # senza contatori/motivi: niente rinotifiche
+    key = json.dumps([bad, recovered, errs, numbering, toks]) if body else ""  # senza contatori/motivi: niente rinotifiche
     changed = bool(key) and key != state.get("notified")
     if not a.changes_only:
         print(report + ("\n\nIN OSSERVAZIONE (non segnalati)\n" + "\n".join(f"  - {x}" for x in watch) if watch else ""))
@@ -284,7 +332,7 @@ def main():
     state.update(fails=cur, notified=key if notify else state.get("notified"),
                  last_run=datetime.now().isoformat(timespec="seconds"))
     json.dump(state, open(a.state, "w"), indent=1)
-    return 1 if broken or errs or toks else 0
+    return 1 if broken or errs or numbering or toks else 0
 
 
 def _selftest():
@@ -301,6 +349,10 @@ def _selftest():
     c = [{"name": "A", "url": "u1", "tvg-chno": "1"}, {"name": "B", "url": "u2", "tvg-chno": "1"}]
     assert any("tvg-chno duplicato 1" in e for e in lint(c))
     assert tokens([{"name": "T", "url": "x?hdnts=st=1~exp=1000000000~acl"}], 30)[0].startswith("T: token SCADUTO")
+    rows = [{"tvg-id": "A.it", "lcn": "1"}]
+    assert lcn_check([{"name": "A", "tvg-id": "A.it", "tvg-chno": "1"}], rows) == []
+    assert "LCN ufficiale 1" in lcn_check([{"name": "A", "tvg-id": "A.it", "tvg-chno": "9"}], rows)[0]
+    assert "assente" in lcn_check([{"name": "B", "tvg-id": "B.it", "tvg-chno": "2"}], rows)[0]
     print("selftest ok")
 
 
