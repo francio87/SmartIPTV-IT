@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Verifica autonoma di iptv-it.m3u. Solo stdlib Python 3.8+, nessuna AI.
+"""Verifica autonoma delle playlist (iptv-it.m3u, iptv-it-samsung.m3u). Solo stdlib Python 3.8+, nessuna AI.
 
 Uso:   python3 check.py                  # report su stdout
+       python3 check.py --offline        # solo controlli sui file, senza rete (CI)
        python3 check.py --telegram       # + notifica (env TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
        python3 check.py --changes-only   # stdout solo se il report cambia (scheduler, cron)
        python3 check.py --diff OLD NEW   # canali aggiunti/rimossi/modificati (file o URL), in markdown
@@ -15,8 +16,8 @@ Anti falsi positivi:
   - se fallisce ancora, ffprobe (se installato) fa da seconda opinione;
   - se fallisce piu' del 50% dei canali, il problema e' locale: run scartato;
   - un canale e' "rotto" solo dopo N run consecutivi falliti (default 2, stato in .check-state.json).
-Numerazione: confronta tvg-chno con lcn.csv (tabella LCN ufficiale MIMIT) e avvisa se il MIMIT
-pubblica una tabella nuova non ancora recepita.
+Numerazione: le playlist sono generate da channels.csv (LCN ufficiale MIMIT, colonna fonte);
+avvisa se il MIMIT pubblica una tabella nuova non ancora recepita.
 """
 import argparse
 import concurrent.futures as cf
@@ -36,7 +37,6 @@ from datetime import datetime
 DEFAULT_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36"
 CANARIES = ["https://www.google.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace", "https://www.rai.it/"]
 TIMEOUT = 20
-VARIANT_GROUP = "Rai (Samsung)"  # ponytail: varianti DASH in prova, stessi tvg-id/tvg-chno degli originali
 MIMIT_PAGE = ("https://www.mimit.gov.it/it/comunicazioni/televisione/"
               "fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali")
 
@@ -92,7 +92,7 @@ def lint(chans):
     for key in ("tvg-chno", "tvg-id", "url"):
         seen = {}
         for c in chans:
-            if c.get(key) and c.get("group-title") != VARIANT_GROUP:
+            if c.get(key):
                 seen.setdefault(c[key], []).append(c["name"])
         errs += [f"{key} duplicato {k if key != 'url' else ''}: {', '.join(v)}".replace("  ", " ")
                  for k, v in seen.items() if len(v) > 1]
@@ -103,28 +103,16 @@ def lint(chans):
     return errs
 
 
-def load_lcn(path):
-    """lcn.csv (tvg-id, lcn, marchio, fonte): numerazione ufficiale MIMIT. Assente = controllo saltato."""
+def load_sources(path):
+    """channels.csv: righe con colonna `fonte` (tabella LCN MIMIT recepita). Assente = controllo MIMIT saltato."""
     try:
         return list(csv.DictReader(read_text(path).splitlines()))
     except (OSError, Bad):
         return []
 
 
-def lcn_check(chans, rows):
-    ref = {r["tvg-id"]: r["lcn"] for r in rows}
-    errs = []
-    for c in chans:
-        want = ref.get(c.get("tvg-id"))
-        if want is None:
-            errs.append(f"{c['name']}: tvg-id {c.get('tvg-id')} assente in lcn.csv")
-        elif c.get("tvg-chno") != want:
-            errs.append(f"{c['name']}: tvg-chno {c.get('tvg-chno')}, LCN ufficiale {want}")
-    return errs
-
-
 def mimit_new(rows):
-    """Tabelle LCN pubblicate dal MIMIT e non ancora recepite in lcn.csv (colonna fonte)."""
+    """Tabelle LCN pubblicate dal MIMIT e non ancora recepite in channels.csv (colonna fonte)."""
     try:
         html = fetch(MIMIT_PAGE, DEFAULT_UA, 2_000_000)[1].decode("utf-8", "replace")
     except Bad:
@@ -302,8 +290,9 @@ def telegram(text):
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--playlist", default=os.path.join(here, "iptv-it.m3u"), help="file locale o URL")
-    ap.add_argument("--lcn", help="numerazione ufficiale (default: lcn.csv accanto alla playlist)")
+    ap.add_argument("--playlist", action="append", help="file locale o URL, ripetibile (default: le due playlist)")
+    ap.add_argument("--channels", help="sorgente (default: channels.csv accanto alla prima playlist)")
+    ap.add_argument("--offline", action="store_true", help="solo controlli sui file, senza rete")
     ap.add_argument("--state", default=os.path.join(here, ".check-state.json"))
     ap.add_argument("--confirm", type=int, default=2, help="run consecutivi falliti prima di segnalare (default 2)")
     ap.add_argument("--retries", type=int, default=2)
@@ -316,12 +305,21 @@ def main():
                     help="stdout vuoto salvo report cambiato (per scheduler che inoltrano lo stdout)")
     a = ap.parse_args()
 
-    chans, errs = parse(a.playlist)
-    errs += lint(chans)
+    playlists = a.playlist or [os.path.join(here, f) for f in ("iptv-it.m3u", "iptv-it-samsung.m3u")]
+    chans, errs = [], []
+    for pl in playlists:  # lint per playlist; stream controllati una volta sola (dedup per URL)
+        cs, es = parse(pl)
+        tag = "" if len(playlists) == 1 else f"{os.path.basename(urllib.parse.urlparse(pl).path)}: "
+        errs += [tag + e for e in es + lint(cs)]
+        chans += [c for c in cs if c["url"] not in {x["url"] for x in chans}]
     toks = tokens(chans, a.warn_days)
-    lcn_rows = load_lcn(a.lcn or (urllib.parse.urljoin(a.playlist, "lcn.csv") if "://" in a.playlist
-                                  else os.path.join(os.path.dirname(os.path.abspath(a.playlist)), "lcn.csv")))
-    numbering = lcn_check(chans, lcn_rows) if lcn_rows else []
+    numbering = []
+    if a.offline:
+        print("\n".join(errs) or "file OK")
+        return 1 if errs else 0
+    src = a.channels or (urllib.parse.urljoin(playlists[0], "channels.csv") if "://" in playlists[0]
+                         else os.path.join(os.path.dirname(os.path.abspath(playlists[0])), "channels.csv"))
+    lcn_rows = load_sources(src)
 
     if not online():
         if not a.changes_only:
@@ -405,10 +403,6 @@ def _selftest():
     c = [{"name": "A", "url": "u1", "tvg-chno": "1"}, {"name": "B", "url": "u2", "tvg-chno": "1"}]
     assert any("tvg-chno duplicato 1" in e for e in lint(c))
     assert tokens([{"name": "T", "url": "x?hdnts=st=1~exp=1000000000~acl"}], 30)[0].startswith("T: token SCADUTO")
-    rows = [{"tvg-id": "A.it", "lcn": "1"}]
-    assert lcn_check([{"name": "A", "tvg-id": "A.it", "tvg-chno": "1"}], rows) == []
-    assert "LCN ufficiale 1" in lcn_check([{"name": "A", "tvg-id": "A.it", "tvg-chno": "9"}], rows)[0]
-    assert "assente" in lcn_check([{"name": "B", "tvg-id": "B.it", "tvg-chno": "2"}], rows)[0]
     a = [{"name": "A", "tvg-id": "a", "tvg-chno": "1", "url": "u"}, {"name": "B", "tvg-id": "b", "url": "u"}]
     b = [{"name": "A", "tvg-id": "a", "tvg-chno": "2", "url": "u2"}, {"name": "C", "tvg-id": "c", "url": "u"}]
     d = diff(a, b)
