@@ -368,8 +368,10 @@ def main():
 
 def diff(old, new):
     """Canali aggiunti/rimossi/modificati tra due playlist (chiave tvg-id, poi nome), in markdown."""
-    key = lambda c: c.get("tvg-id") or c["name"]
-    o, n = {key(c): c for c in old}, {key(c): c for c in new}
+    def keyed(chans):  # tvg-id; se condiviso (varianti dello stesso canale) anche il nome
+        ids = [c.get("tvg-id") or c["name"] for c in chans]
+        return {(i if ids.count(i) == 1 else f"{i}|{c['name']}"): c for i, c in zip(ids, chans)}
+    o, n = keyed(old), keyed(new)
     by_name = {c["name"]: k for k, c in o.items() if k not in n}
     for k in [k for k, c in n.items() if k not in o and c["name"] in by_name]:  # tvg-id cambiato
         o[k] = o.pop(by_name[n[k]["name"]])
@@ -414,6 +416,9 @@ def _selftest():
     assert "tvg-chno: 1 → 2, url" in d
     d = diff([{"name": "X", "tvg-id": "x1", "url": "u"}], [{"name": "X", "tvg-id": "x2", "url": "u"}])
     assert "Aggiunti (0)" in d and "tvg-id: x1 → x2" in d
+    d = diff([{"name": "X", "tvg-id": "x", "url": "u"}],
+             [{"name": "X", "tvg-id": "x", "url": "u"}, {"name": "X (DASH)", "tvg-id": "x", "url": "v"}])
+    assert "Aggiunti (1)" in d and "X (DASH)" in d and "Modificati (0)" in d
     for bad in ("<MPD><ContentProtection/></MPD>", "<MPD></MPD>"):
         try:
             check_dash("https://x/", "", bad)
