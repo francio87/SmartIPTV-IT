@@ -36,6 +36,7 @@ from datetime import datetime
 DEFAULT_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36"
 CANARIES = ["https://www.google.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace", "https://www.rai.it/"]
 TIMEOUT = 20
+VARIANT_GROUP = "Rai (Samsung)"  # ponytail: varianti DASH in prova, stessi tvg-id/tvg-chno degli originali
 MIMIT_PAGE = ("https://www.mimit.gov.it/it/comunicazioni/televisione/"
               "fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali")
 
@@ -91,7 +92,7 @@ def lint(chans):
     for key in ("tvg-chno", "tvg-id", "url"):
         seen = {}
         for c in chans:
-            if c.get(key):
+            if c.get(key) and c.get("group-title") != VARIANT_GROUP:
                 seen.setdefault(c[key], []).append(c["name"])
         errs += [f"{key} duplicato {k if key != 'url' else ''}: {', '.join(v)}".replace("  ", " ")
                  for k, v in seen.items() if len(v) > 1]
@@ -190,10 +191,39 @@ def check_media(url, ua, text=None):
         raise Bad("segmento non riconosciuto (non e' video/audio)")
 
 
+def check_dash(url, ua, mpd):
+    """MPD live con SegmentTemplate $Number$: niente DRM, init + segmento video dietro il live edge validi."""
+    if "ContentProtection" in mpd:
+        raise Bad("DRM (DASH ContentProtection): non riproducibile")
+    mpd = re.sub(r"<!--.*?-->", "", mpd, flags=re.S)
+    video = re.search(r'<AdaptationSet[^>]*mimeType="video/mp4".*?</AdaptationSet>', mpd, re.S)
+    tpl = video and re.search(r"<SegmentTemplate([^>]*)/?>", video.group(0))
+    rep = video and re.search(r'<Representation[^>]*id="([^"]+)"[^>]*>(?:\s*<BaseURL>([^<]*)</BaseURL>)?', video.group(0))
+    if not (tpl and rep):
+        raise Bad("MPD senza SegmentTemplate video")
+    t = dict(re.findall(r'(\w+)="([^"]*)"', tpl.group(1)))
+    base = urllib.parse.urljoin(url, (re.search(r"<BaseURL>([^<]*)</BaseURL>", mpd) or [None, ""])[1])
+    base = urllib.parse.urljoin(base, rep.group(2) or "")
+    fill = lambda s, n=0: s.replace("$RepresentationID$", rep.group(1)).replace("$Number$", str(n))
+    _, init = fetch(urllib.parse.urljoin(base, fill(t["initialization"])), ua, 4096)
+    if init[4:8] != b"ftyp":
+        raise Bad("init DASH non valido")
+    if "duration" not in t or "$Number$" not in t.get("media", ""):
+        return  # ponytail: SegmentTimeline non gestito, basta init valido
+    start = re.search(r'availabilityStartTime="([^"]+)"', mpd).group(1).replace("Z", "+00:00")
+    seg = int(t["duration"]) / int(t.get("timescale", 1))
+    n = int((time.time() - datetime.fromisoformat(start).timestamp()) // seg) + int(t.get("startNumber", 1)) - 3
+    _, b = fetch(urllib.parse.urljoin(base, fill(t["media"], n)), ua, 4096)
+    if not valid_segment(b):
+        raise Bad("segmento DASH non riconosciuto")
+
+
 def check_channel(c):
     ua = c.get("user-agent") or DEFAULT_UA
     url, body = fetch(c["url"], ua, 2_000_000)
     text = body.decode("utf-8", "replace")
+    if "<MPD" in text[:1000]:
+        return check_dash(url, ua, text)
     if "#EXTM3U" not in text[:200]:
         raise Bad("non e' una playlist HLS")
     if "#EXT-X-STREAM-INF" not in text:
@@ -384,6 +414,12 @@ def _selftest():
     assert "tvg-chno: 1 → 2, url" in d
     d = diff([{"name": "X", "tvg-id": "x1", "url": "u"}], [{"name": "X", "tvg-id": "x2", "url": "u"}])
     assert "Aggiunti (0)" in d and "tvg-id: x1 → x2" in d
+    for bad in ("<MPD><ContentProtection/></MPD>", "<MPD></MPD>"):
+        try:
+            check_dash("https://x/", "", bad)
+            raise AssertionError(bad)
+        except Bad:
+            pass
     print("selftest ok")
 
 
