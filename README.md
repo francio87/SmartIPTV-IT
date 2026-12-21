@@ -25,6 +25,8 @@ La playlist raccoglie canali italiani in chiaro e stream live pubblici, organizz
 | Radio | RTL 102.5, Radio Italia TV |
 | Altro | TV2000, QVC, Sportitalia |
 
+Il gruppo **Rai (Samsung)** contiene, in prova, le versioni DASH non cifrate dei canali Rai che alcuni TV Samsung non riproducono in HLS cifrato.
+
 Se preferisci una lista unica senza categorie, puoi disabilitare la divisione per gruppi durante il caricamento della playlist dal portale web di Smart IPTV.
 
 ## Metadata
