@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
 """Genera le playlist da channels.csv (unica sorgente). Solo stdlib Python 3.8+.
 
-Uso:   python3 build.py           # scrive iptv-it.m3u e iptv-it-samsung.m3u
+Uso:   python3 build.py           # scrive le playlist
        python3 build.py --check   # exit 1 se le playlist nel repo non corrispondono a channels.csv (CI)
 
 channels.csv: lcn, tvg-id, name, group, logo, user-agent, hls, dash, marchio, fonte
-  - iptv-it.m3u          usa sempre `hls`
-  - iptv-it-samsung.m3u  usa `dash` quando presente (TV che non riproducono HLS cifrato AES-128), altrimenti `hls`
+  - iptv-it-hls.m3u           usa sempre `hls`
+  - iptv-it-dash-variant.m3u  usa `dash` quando presente (dispositivi che non riproducono HLS cifrato AES-128), altrimenti `hls`
+  - iptv-it.m3u               copia di iptv-it-hls.m3u per i vecchi URL (transizione)
 """
 import csv
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTPUTS = {"iptv-it.m3u": False, "iptv-it-samsung.m3u": True}  # file -> preferisci DASH
+OUTPUTS = {"iptv-it-hls.m3u": False, "iptv-it-dash-variant.m3u": True,  # file -> preferisci DASH
+           "iptv-it.m3u": False}  # ponytail: vecchio URL, togliere a fine transizione
 
 
 def render(rows, prefer_dash):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verifica autonoma delle playlist (iptv-it.m3u, iptv-it-samsung.m3u). Solo stdlib Python 3.8+, nessuna AI.
+"""Verifica autonoma delle playlist (iptv-it-hls.m3u, iptv-it-dash-variant.m3u). Solo stdlib Python 3.8+, nessuna AI.
 
 Uso:   python3 check.py                  # report su stdout
        python3 check.py --offline        # solo controlli sui file, senza rete (CI)
@@ -305,7 +305,7 @@ def main():
                     help="stdout vuoto salvo report cambiato (per scheduler che inoltrano lo stdout)")
     a = ap.parse_args()
 
-    playlists = a.playlist or [os.path.join(here, f) for f in ("iptv-it.m3u", "iptv-it-samsung.m3u")]
+    playlists = a.playlist or [os.path.join(here, f) for f in ("iptv-it-hls.m3u", "iptv-it-dash-variant.m3u")]
     chans, errs = [], []
     for pl in playlists:  # lint per playlist; stream controllati una volta sola (dedup per URL)
         cs, es = parse(pl)

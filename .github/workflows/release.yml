@@ -1,0 +1,42 @@
+name: release
+on:
+  push:
+    branches: [main]
+    paths: [channels.csv]
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 build.py --check
+      - name: Release with channel changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: Europe/Rome
+        run: |
+          set -euo pipefail
+          prev=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+          {
+            echo "## Canali"
+            for f in iptv-it-hls.m3u iptv-it-dash-variant.m3u; do
+              if [ -n "$prev" ]; then git show "$prev:$f" > old.m3u 2>/dev/null || echo "#EXTM3U" > old.m3u
+              else echo "#EXTM3U" > old.m3u; fi
+              printf '\n### %s\n\n' "$f"
+              python3 check.py --diff old.m3u "$f"
+            done
+            printf '\n## Modifiche\n\n'
+            git log --format='- %s' ${prev:+$prev..}HEAD -- channels.csv build.py
+          } > notes.md
+          if [ "$(grep -c ': nessuno$' notes.md)" -eq 6 ]; then echo "playlist invariate: nessuna release"; exit 0; fi
+          tag=$(date +%Y.%m.%d); n=1; base=$tag
+          while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do n=$((n+1)); tag="$base-$n"; done
+          gh release create "$tag" iptv-it-hls.m3u iptv-it-dash-variant.m3u \
+            --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
