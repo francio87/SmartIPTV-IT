@@ -340,7 +340,10 @@ def diff(old, new):
     """Canali aggiunti/rimossi/modificati tra due playlist (chiave tvg-id, poi nome), in markdown."""
     key = lambda c: c.get("tvg-id") or c["name"]
     o, n = {key(c): c for c in old}, {key(c): c for c in new}
-    fields = ("name", "tvg-chno", "url", "tvg-logo", "group-title", "user-agent")
+    by_name = {c["name"]: k for k, c in o.items() if k not in n}
+    for k in [k for k, c in n.items() if k not in o and c["name"] in by_name]:  # tvg-id cambiato
+        o[k] = o.pop(by_name[n[k]["name"]])
+    fields = ("name", "tvg-id", "tvg-chno", "url", "tvg-logo", "group-title", "user-agent")
     row = lambda c: f"| {c.get('tvg-chno', '')} | {c['name']} |"
     added = [row(n[k]) for k in n if k not in o]
     removed = [row(o[k]) for k in o if k not in n]
@@ -379,6 +382,8 @@ def _selftest():
     d = diff(a, b)
     assert "Aggiunti (1)" in d and "| C |" in d and "Rimossi (1)" in d and "| B |" in d
     assert "tvg-chno: 1 → 2, url" in d
+    d = diff([{"name": "X", "tvg-id": "x1", "url": "u"}], [{"name": "X", "tvg-id": "x2", "url": "u"}])
+    assert "Aggiunti (0)" in d and "tvg-id: x1 → x2" in d
     print("selftest ok")
 
 
