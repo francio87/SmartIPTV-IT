@@ -2,7 +2,7 @@
 
 # 📺 SmartIPTV-IT
 
-Canali italiani in chiaro, testati su [Smart IPTV](https://siptv.app). Altri player potrebbero funzionare.
+Canali italiani in chiaro, testati su [Smart IPTV](https://siptv.app).
 
 [![check](https://github.com/francio87/SmartIPTV-IT/actions/workflows/check.yml/badge.svg)](https://github.com/francio87/SmartIPTV-IT/actions/workflows/check.yml)
 [![release](https://img.shields.io/github/v/release/francio87/SmartIPTV-IT?label=release)](../../releases/latest)
