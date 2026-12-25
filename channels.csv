@@ -20,7 +20,7 @@ lcn,tvg-id,name,group,logo,user-agent,hls,dash,marchio,fonte
 29,La7Cinema.it,La7 Cinema,Altro,https://i.imgur.com/khPweok.png,,http://102.129.186.182:81/la7d/index.m3u8,,La7 cinema,LCN_15122026.pdf
 30,La5.it,La 5,Mediaset,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/la5.png,,https://live02-seg.msf.cdn.mediaset.net/live/ch-ka/ka-clr.isml/index.m3u8,,LA 5,LCN_15122026.pdf
 31,RealTime.it,Real Time,Discovery,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/realtime.png,,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/REALTIME/CMAF/index.m3u8,,Discovery REAL TIME,LCN_15122026.pdf
-32,QVC.it,QVC,Altro,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/qvc.png,,https://qrg.akamaized.net/hls/live/2017383/lsqvc1it/master.m3u8,,QVC,LCN_15122026.pdf
+32,QVC.it,QVC,Altro,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/qvc.png,,https://qvcit-live5.akamaized.net/hls/live/20001203/livestreamqvcit01/master.m3u8,,QVC,LCN_15122026.pdf
 33,FoodNetwork.it,Food Network,Discovery,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/foodnetwork.png,,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/FOODNETWORK/CMAF/index.m3u8,,Discovery Food Network,LCN_15122026.pdf
 34,Cine34.it,Cine34,Mediaset,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/cine34.png,,https://live02-seg.msf.cdn.mediaset.net/live/ch-b6/b6-clr.isml/index.m3u8,,CINE34,LCN_15122026.pdf
 35,Focus.it,FOCUS,Mediaset,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/focus.png,,https://live02-seg.msf.cdn.mediaset.net/live/ch-fu/fu-clr.isml/index.m3u8,,FOCUS,LCN_15122026.pdf
