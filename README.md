@@ -14,21 +14,22 @@ Canali italiani in chiaro, testati su [Smart IPTV](https://siptv.app).
 
 | | Playlist | Quando |
 | --- | --- | --- |
-| ⭐ | [`iptv-it-hls.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-hls.m3u) | prima scelta: Fire TV, Android e altri |
+| ⭐ | [`iptv-it-hls.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-hls.m3u) | prima scelta: solo HLS, va sulla maggior parte dei player |
 | 🔁 | [`iptv-it-dash-variant.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-dash-variant.m3u) | Samsung, o se qualche canale Rai non parte |
+| 🔥 | [`iptv-it-firetv.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-firetv.m3u) | Fire TV: qualità migliore, HLS e DASH |
 
-Una non va? Prova l'altra.
+Una non va? Prova un'altra.
 
 | 📱 Dispositivo | Playlist |
 | --- | --- |
 | Samsung 2018 (Tizen 4) | 🔁 variante |
-| Fire TV | ⭐ prima scelta |
+| Fire TV | 🔥 Fire TV |
 | IPTV Extreme | ⭐ prima scelta |
 
 <details>
-<summary>❓ Perché due playlist</summary>
+<summary>❓ Perché più playlist</summary>
 
-La Rai trasmette 8 canali (Rai 2, 3, Premium, Gulp, Yoyo, Italiana, Sport, Radio 2) in HLS cifrato (AES-128, non DRM), che alcuni player non riproducono. La variante usa la versione DASH in chiaro della Rai, con qualità fissa (720p/900p).
+Alcuni player non riproducono l'HLS cifrato (AES-128, non DRM) che la Rai usa per diversi canali; altri non riproducono il DASH. Ogni playlist usa lo stream migliore tra quelli che il suo dispositivo supporta.
 </details>
 
 > `iptv-it.m3u` è il vecchio URL: per ora uguale alla HLS, verrà rimosso.

@@ -377,7 +377,7 @@ def telegram(text):
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--playlist", action="append", help="file locale o URL, ripetibile (default: le due playlist)")
+    ap.add_argument("--playlist", action="append", help="file locale o URL, ripetibile (default: le tre playlist)")
     ap.add_argument("--channels", help="sorgente (default: channels.csv accanto alla prima playlist)")
     ap.add_argument("--offline", action="store_true", help="solo controlli sui file, senza rete")
     ap.add_argument("--update", action="store_true", help="misura tutti gli stream e aggiorna streams.csv")
@@ -395,7 +395,7 @@ def main():
     if a.update:
         return update(os.path.join(here, "streams.csv"), a)
 
-    playlists = a.playlist or [os.path.join(here, f) for f in ("iptv-it-hls.m3u", "iptv-it-dash-variant.m3u")]
+    playlists = a.playlist or [os.path.join(here, f) for f in ("iptv-it-hls.m3u", "iptv-it-dash-variant.m3u", "iptv-it-firetv.m3u")]
     chans, errs = [], []
     for pl in playlists:  # lint per playlist; stream controllati una volta sola (dedup per URL)
         cs, es = parse(pl)

@@ -15,15 +15,16 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTPUTS = {"iptv-it-hls.m3u": "firetv", "iptv-it-dash-variant.m3u": "samsung",
-           "iptv-it.m3u": "firetv"}  # ponytail: vecchio URL, togliere a fine transizione
+OUTPUTS = {"iptv-it-hls.m3u": "hls", "iptv-it-dash-variant.m3u": "samsung", "iptv-it-firetv.m3u": "firetv",
+           "iptv-it.m3u": "hls"}  # ponytail: vecchio URL, togliere a fine transizione
 TEST = "iptv-it-test.m3u"  # tutti gli stream dei canali con alternative, da provare sulla TV
 
 
 def pick(streams, device):
     """Primo stream vivo e compatibile; altrimenti il primo vivo, poi il primo: un canale non sparisce mai."""
     live = [s for s in streams if s["stato"] != "ko"]
-    fit = [s for s in live if device not in s["non-va-su"].split()]
+    fit = [s for s in live if device not in s["non-va-su"].split()
+           and not (device == "hls" and s["tipo"] == "dash")]  # "hls" = player che non leggono il DASH
     return (fit or live or streams)[0]
 
 
@@ -50,9 +51,10 @@ def render_test(rows, streams):
 
 
 def _selftest():
-    s = lambda u, **k: dict({"url": u, "stato": "ok", "cifratura": "", "non-va-su": ""}, **k)
+    s = lambda u, **k: dict({"url": u, "stato": "ok", "tipo": "hls", "cifratura": "", "non-va-su": ""}, **k)
     ss = [s("ko", stato="ko"), s("no", **{"non-va-su": "samsung"}), s("ok")]
     assert pick(ss, "firetv")["url"] == "no" and pick(ss, "samsung")["url"] == "ok"
+    assert pick([s("d", tipo="dash"), s("h")], "hls")["url"] == "h"
     assert pick(ss[:2], "samsung")["url"] == "no" and pick(ss[:1], "samsung")["url"] == "ko"
 
 
