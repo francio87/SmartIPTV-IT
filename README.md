@@ -68,9 +68,9 @@ python3 build.py                   # sceglie lo stream per ogni dispositivo e ri
 python3 check.py                   # verifica stream in uso e riserve
 ```
 
-Uno stream non va su un dispositivo? Scrivi `samsung` o `firetv` nella colonna `non-va-su` e rilancia `build.py`: passa al successivo. Se va, scrivilo in `va-su`. Con un ritardo audio oltre 500 ms uno stream si usa solo se non c'è altro.
+Uno stream non va su un dispositivo? Scrivi `samsung` o `firetv` nella colonna `non-va-su`: la playlist passa al successivo. Se va, scrivilo in `va-su`. Con un ritardo audio oltre 500 ms uno stream si usa solo se non c'è altro.
 
-La CI controlla ogni PR; quando cambia una playlist, una [release](../../releases) le pubblica tutte con il changelog.
+Basta modificare i csv: a ogni PR e a ogni modifica su `main` la CI rilancia `build.py`, controlla i file e salva le playlist aggiornate. Quando cambiano, una [release](../../releases) le pubblica tutte con il changelog.
 
 ## 🙏 Crediti
 
