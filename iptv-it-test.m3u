@@ -88,7 +88,7 @@ https://raicinque1-dash-live.akamaized.net/dash/live/664003/raicinque1/manifest.
 #EXTINF:-1 tvg-id="Rai5.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/rai5.png" tvg-country="IT" tvg-language="Italiano" group-title="Rai" user-agent="rainet/4.0.5",044 Rai 5 HLS 720p UA-rainet
 https://raicinque3-live.akamaized.net/hls/live/2018007/raicinque3/raicinque3/playlist.m3u8
 #EXTINF:-1 tvg-id="RaiMovie.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/raimovie.png" tvg-country="IT" tvg-language="Italiano" group-title="Rai",045 Rai Movie DASH 900p UA-TV
-https://raimovie1-push.cdn.netrw.it/rai/dash/live/raimovie/manifest.mpd
+https://raimovie1-dash-live.akamaized.net/dash/live/663983/raimovie1/manifest.mpd
 #EXTINF:-1 tvg-id="RaiMovie.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/raimovie.png" tvg-country="IT" tvg-language="Italiano" group-title="Rai" user-agent="rainet/4.0.5",046 Rai Movie HLS 720p UA-rainet
 https://raimovie3-live.akamaized.net/hls/live/2018010/raimovie3/raimovie3/playlist.m3u8
 #EXTINF:-1 tvg-id="RaiPremium.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/raipremium.png" tvg-country="IT" tvg-language="Italiano" group-title="Rai",047 Rai Premium DASH 900p UA-TV

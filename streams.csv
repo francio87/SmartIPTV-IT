@@ -10,7 +10,7 @@ Rai2.it,https://raidue1-dash-live.akamaized.net/dash/live/662448/raidue1/manifes
 Rai2.it,https://raidue3-live.akamaized.net/hls/live/2017983/raidue3/raidue3/playlist.m3u8,,,ok,hls,720,2774,,,
 Rai2.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_due/live.livx/playlist.m3u8,,,ok,hls,720,5192,,,gestore del feed non noto
 Rai3.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308709&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,samsung,ok,hls,1080,5340,AES-128,vlc ffmpeg,
-Rai3.it,https://d3k8wzt41aflvx.cloudfront.net/RAI3/Live.m3u8,,,ok,hls,1080,5572,,,gestore del feed non noto
+Rai3.it,https://d3k8wzt41aflvx.cloudfront.net/RAI3/Live.m3u8,,samsung,ok,hls,1080,5572,,,gestore del feed non noto; audio e video sfasati di circa 0.4 s
 Rai3.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308709&output=7&forceUserAgent=hbbtv&ext=.mpd,,,ok,dash,900,3652,,vlc ffmpeg,
 Rai3.it,https://raitre1-dash-live.akamaized.net/dash/live/663957/raitre1/manifest.mpd,,,ok,dash,900,3652,,,
 Rai3.it,https://raitre3-live.akamaized.net/hls/live/2018002/raitre3/raitre3/playlist.m3u8,,,ok,hls,720,2830,,,
@@ -38,7 +38,7 @@ Iris.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-ki/ki-clr.isml/index.m3u
 Iris.it,https://live03-col.msf.cdn.mediaset.net/live/ch-ki/ki-clr.isml/manifest.mpd,,,ok,dash,1080,4800,,,
 Rai5.it,https://raicinque1-dash-live.akamaized.net/dash/live/664003/raicinque1/manifest.mpd,,,ok,dash,900,3555,,,
 Rai5.it,https://raicinque3-live.akamaized.net/hls/live/2018007/raicinque3/raicinque3/playlist.m3u8,rainet/4.0.5,,ok,hls,720,2744,,,
-RaiMovie.it,https://raimovie1-push.cdn.netrw.it/rai/dash/live/raimovie/manifest.mpd,,,ok,dash,900,3545,,,
+RaiMovie.it,https://raimovie1-dash-live.akamaized.net/dash/live/663983/raimovie1/manifest.mpd,,,ok,dash,900,3545,,,
 RaiMovie.it,https://raimovie3-live.akamaized.net/hls/live/2018010/raimovie3/raimovie3/playlist.m3u8,rainet/4.0.5,,ok,hls,720,2769,,,
 RaiPremium.it,https://raipremium1-dash-live.akamaized.net/dash/live/663979/raipremium1/manifest.mpd,,,ok,dash,900,4003,,,
 RaiPremium.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746992&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,samsung,ok,hls,720,2793,AES-128,vlc ffmpeg,
