@@ -1,10 +1,10 @@
 tvg-id,url,user-agent,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko,note
 Rai1.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=2606803&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,,ok,hls,1080,5340,AES-128,vlc ffmpeg,
 Rai1.it,https://raiuno3-live.akamaized.net/hls/live/2017910/raiuno3/raiuno3/playlist.m3u8,,,ok,hls,720,2749,,,
-Rai1.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_uno/live.livx/playlist.m3u8,,,ok,hls,1080,8192,,,gestore del feed non noto
+Rai1.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_uno/live.livx/playlist.m3u8,,samsung,ok,hls,1080,8192,,,gestore del feed non noto
 Rai1.it,https://d3k8wzt41aflvx.cloudfront.net/RAI1/Live.m3u8,,,ok,hls,1080,5572,,,gestore del feed non noto
 Rai2.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308718&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,samsung,ok,hls,1080,5340,AES-128,vlc ffmpeg,
-Rai2.it,https://d3k8wzt41aflvx.cloudfront.net/RAI2/Live.m3u8,,,ok,hls,1080,5572,,,gestore del feed non noto
+Rai2.it,https://d3k8wzt41aflvx.cloudfront.net/RAI2/Live.m3u8,,samsung,ok,hls,1080,5572,,,gestore del feed non noto; audio e video sfasati di circa 1.7 s
 Rai2.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308718&output=7&forceUserAgent=hbbtv&ext=.mpd,,,ok,dash,900,3450,,vlc ffmpeg,
 Rai2.it,https://raidue1-dash-live.akamaized.net/dash/live/662448/raidue1/manifest.mpd,,,ok,dash,900,3450,,,
 Rai2.it,https://raidue3-live.akamaized.net/hls/live/2017983/raidue3/raidue3/playlist.m3u8,,,ok,hls,720,2774,,,
@@ -17,7 +17,7 @@ Rai3.it,https://raitre3-live.akamaized.net/hls/live/2018002/raitre3/raitre3/play
 Rai3.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_tre/live.livx/playlist.m3u8,,,ok,hls,720,5192,,,gestore del feed non noto
 Rete4.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-r4/r4-clr.isml/index.m3u8,,,ok,hls,1080,8269,,,
 Rete4.it,https://live02-col.msf.cdn.mediaset.net/live/ch-r4/r4-clr.isml/index.m3u8,,,ok,hls,1080,8269,,,
-Rete4.it,https://live03-col.msf.cdn.mediaset.net/live/ch-r4/r4-clr.isml/manifest.mpd,,,ok,dash,1080,7000,,,
+Rete4.it,https://live03-col.msf.cdn.mediaset.net/live/ch-r4/r4-clr.isml/manifest.mpd,,samsung,ok,dash,1080,7000,,,
 Canale5.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-c5/c5-clr.isml/index.m3u8,,,ok,hls,1080,8269,,,
 Canale5.it,https://live02-col.msf.cdn.mediaset.net/live/ch-c5/c5-clr.isml/index.m3u8,,,ok,hls,1080,8269,,,
 Canale5.it,https://live03-col.msf.cdn.mediaset.net/live/ch-c5/c5-clr.isml/manifest.mpd,,,ok,dash,1080,7000,,,
