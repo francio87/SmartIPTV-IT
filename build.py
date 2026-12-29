@@ -17,7 +17,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUTS = {"iptv-it-hls.m3u": "hls", "iptv-it-dash-variant.m3u": "samsung", "iptv-it-firetv.m3u": "firetv",
            "iptv-it.m3u": "hls"}  # ponytail: vecchio URL, togliere a fine transizione
-TEST = "iptv-it-test.m3u"  # tutti gli stream dei canali con alternative, da provare sulla TV
+TEST = "iptv-it-test.m3u"  # tutti gli stream, da provare sulla TV
 
 
 def pick(streams, device):
@@ -40,13 +40,19 @@ def render(rows, streams, device):
 
 
 def render_test(rows, streams):
-    out = "#EXTM3U\n"
+    """Una voce numerata per stream; dove il server filtra lo user-agent (ua-ko) anche una per user-agent.
+    UA-TV = nessun attributo: il dispositivo manda il proprio."""
+    out, n = "#EXTM3U\n", 0
     for r in rows:
-        ss = streams[r["tvg-id"]]
-        for n, s in enumerate(ss, 1):
-            if len(ss) > 1 and s["stato"] != "ko":
-                q = f"{s['tipo']} {s['altezza']}p{' AES' if s['cifratura'] else ''}".upper().replace("P", "p")
-                out += entry(r, s, f"{r['name']} #{n} {q}", lcn=False)
+        for s in streams[r["tvg-id"]]:
+            if s["stato"] == "ko":
+                continue
+            for ua in sorted({s["user-agent"]} | ({"", "HbbTV/1.6.1"} if s["ua-ko"] else set())):
+                n += 1
+                res = f"{s['altezza']}p" if s["altezza"] not in ("", "0") else "?p"
+                name = (f"{n:03d} {r['name']} {s['tipo'].upper()} {res}{' AES' if s['cifratura'] else ''}"
+                        f" UA-{ua.split('/')[0] or 'TV'}")
+                out += entry(r, {**s, "user-agent": ua}, name, lcn=False)
     return out
 
 
@@ -55,6 +61,11 @@ def _selftest():
     ss = [s("ko", stato="ko"), s("no", **{"non-va-su": "samsung"}), s("ok")]
     assert pick(ss, "firetv")["url"] == "no" and pick(ss, "samsung")["url"] == "ok"
     assert pick([s("d", tipo="dash"), s("h")], "hls")["url"] == "h"
+    t = render_test([{"lcn": "1", "tvg-id": "a", "name": "A", "logo": "", "group": "G"}], {"a": [
+        s("u1", altezza="720", **{"user-agent": "", "ua-ko": "vlc"}), s("u2", stato="ko"),
+        s("u3", tipo="dash", altezza="900", **{"user-agent": "", "ua-ko": ""})]})
+    assert [l.split(",")[-1] for l in t.splitlines() if l.startswith("#EXTINF")] == [
+        "001 A HLS 720p UA-TV", "002 A HLS 720p UA-HbbTV", "003 A DASH 900p UA-TV"], t
     assert pick(ss[:2], "samsung")["url"] == "no" and pick(ss[:1], "samsung")["url"] == "ko"
 
 

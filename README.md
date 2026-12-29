@@ -51,7 +51,7 @@ python3 build.py            # sceglie lo stream per ogni dispositivo e rigenera 
 python3 check.py            # verifica stream in uso e alternative
 ```
 
-Uno stream non va su un dispositivo? Scrivi `samsung` o `firetv` nella colonna `non-va-su` e rilancia `build.py`: passa al successivo. Per provarli tutti sulla TV c'è [`iptv-it-test.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-test.m3u): `Rai 2 #3` è il terzo stream di Rai 2 in `streams.csv`.
+Uno stream non va su un dispositivo? Scrivi `samsung` o `firetv` nella colonna `non-va-su` e rilancia `build.py`: passa al successivo. Per provarli tutti sulla TV c'è [`iptv-it-test.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-test.m3u): una voce numerata per stream, con tipo, risoluzione massima e user-agent nel nome (`UA-TV` = quello del dispositivo).
 
 La CI controlla ogni PR; ogni modifica ai canali crea una [release](../../releases) con il changelog.
 
