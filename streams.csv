@@ -1,0 +1,161 @@
+id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko,ritardo-ms,note
+1,Rai1.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=2606803&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,firetv samsung,,ok,hls,1080,5340,AES-128,vlc ffmpeg,,
+5,Rai1.it,https://d3k8wzt41aflvx.cloudfront.net/RAI1/Live.m3u8,,samsung,,ok,hls,1080,5572,,,294,gestore del feed non noto
+3,Rai1.it,https://raiuno3-live.akamaized.net/hls/live/2017910/raiuno3/raiuno3/playlist.m3u8,,samsung,,ok,hls,720,2749,,,,
+4,Rai1.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_uno/live.livx/playlist.m3u8,,,samsung,ok,hls,1080,8192,,,,gestore del feed non noto
+6,Rai2.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308718&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,firetv,samsung,ok,hls,1080,5340,AES-128,vlc ffmpeg,,
+8,Rai2.it,https://d3k8wzt41aflvx.cloudfront.net/RAI2/Live.m3u8,,samsung,,ok,hls,1080,5572,,,1731,gestore del feed non noto
+9,Rai2.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308718&output=7&forceUserAgent=hbbtv&ext=.mpd,,samsung,,ok,dash,900,3450,,vlc ffmpeg,,
+11,Rai2.it,https://raidue1-dash-live.akamaized.net/dash/live/662448/raidue1/manifest.mpd,,samsung,,ok,dash,900,3450,,,,
+12,Rai2.it,https://raidue3-live.akamaized.net/hls/live/2017983/raidue3/raidue3/playlist.m3u8,,samsung,,ok,hls,720,2774,,,,
+13,Rai2.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_due/live.livx/playlist.m3u8,,samsung,,ok,hls,720,5192,,,,gestore del feed non noto
+14,Rai3.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308709&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,firetv,samsung,ok,hls,1080,5340,AES-128,vlc ffmpeg,,
+16,Rai3.it,https://d3k8wzt41aflvx.cloudfront.net/RAI3/Live.m3u8,,samsung,,ok,hls,1080,5572,,,390,gestore del feed non noto
+17,Rai3.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=308709&output=7&forceUserAgent=hbbtv&ext=.mpd,,samsung,,ok,dash,900,3652,,vlc ffmpeg,,
+19,Rai3.it,https://raitre1-dash-live.akamaized.net/dash/live/663957/raitre1/manifest.mpd,,samsung,,ok,dash,900,3652,,,,
+20,Rai3.it,https://raitre3-live.akamaized.net/hls/live/2018002/raitre3/raitre3/playlist.m3u8,,samsung,,ok,hls,720,2830,,,,
+21,Rai3.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_tre/live.livx/playlist.m3u8,,samsung,,ok,hls,720,5192,,,,gestore del feed non noto
+22,Rete4.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-r4/r4-clr.isml/index.m3u8,,samsung,,ok,hls,1080,8269,,,,
+23,Rete4.it,https://live02-col.msf.cdn.mediaset.net/live/ch-r4/r4-clr.isml/index.m3u8,,samsung,,ok,hls,1080,8269,,,,
+24,Rete4.it,https://live03-col.msf.cdn.mediaset.net/live/ch-r4/r4-clr.isml/manifest.mpd,,,samsung,ok,dash,1080,7000,,,,su samsung la qualità sale lentamente
+25,Canale5.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-c5/c5-clr.isml/index.m3u8,,samsung,,ok,hls,1080,8269,,,,
+26,Canale5.it,https://live02-col.msf.cdn.mediaset.net/live/ch-c5/c5-clr.isml/index.m3u8,,samsung,,ok,hls,1080,8269,,,,
+27,Canale5.it,https://live03-col.msf.cdn.mediaset.net/live/ch-c5/c5-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,7000,,,,su samsung la qualità sale lentamente
+28,Italia1.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-i1/i1-clr.isml/index.m3u8,,samsung,,ok,hls,1080,8269,,,,
+29,Italia1.it,https://live02-col.msf.cdn.mediaset.net/live/ch-i1/i1-clr.isml/index.m3u8,,samsung,,ok,hls,1080,8269,,,,
+30,Italia1.it,https://live03-col.msf.cdn.mediaset.net/live/ch-i1/i1-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,7000,,,,su samsung la qualità sale lentamente
+31,La7.it,https://d3k8wzt41aflvx.cloudfront.net/LA7HD/Live.m3u8,,firetv samsung,,ok,hls,1080,5915,,,-13,gestore del feed non noto
+32,La7.it,https://jmp2.uk/stvp-ITBD1500002NL,,samsung,,ok,hls,720,2886,,,,
+33,La7.it,https://d1chghleocc9sm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-evfku205gqrtf/Live.m3u8,,samsung,,ok,hls,720,2886,,,,
+34,TV8.it,http://102.129.186.182:81/tv8/index.m3u8,,firetv samsung,,ok,hls,720,4960,,,,gestore del feed non noto
+35,TV8.it,https://hlslive-web-gcdn-skycdn-it.akamaized.net/TACT/11223/tv8web/master.m3u8?hdnts=st=1764666351~exp=1829466206~acl=/*~hmac=b0e9165b6c55027903ad103c8219f363d8765eb300c0d9a339e9767fc3509556,,samsung,,ok,hls,480,3196,,,,
+36,Nove.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/NOVE/CMAF/index.m3u8,,samsung,,ok,hls,1080,7119,,,,
+37,20Mediaset.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-lb/lb-clr.isml/index.m3u8,,samsung,,ok,hls,1080,8269,,,,
+38,20Mediaset.it,https://live03-col.msf.cdn.mediaset.net/live/ch-lb/lb-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,7000,,,,su samsung la qualità sale lentamente
+39,Rai4.it,https://raiquattro1-dash-live.akamaized.net/dash/live/663977/raiquattro1/manifest.mpd,,firetv samsung,,ok,dash,900,3665,,,,
+40,Rai4.it,https://raiquattro3-live.akamaized.net/hls/live/2018003/raiquattro3/raiquattro3/playlist.m3u8,rainet/4.0.5,samsung,,ok,hls,720,2824,,,,
+41,Iris.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-ki/ki-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+42,Iris.it,https://live03-col.msf.cdn.mediaset.net/live/ch-ki/ki-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
+43,Rai5.it,https://raicinque1-dash-live.akamaized.net/dash/live/664003/raicinque1/manifest.mpd,,firetv samsung,,ok,dash,900,3555,,,,
+44,Rai5.it,https://raicinque3-live.akamaized.net/hls/live/2018007/raicinque3/raicinque3/playlist.m3u8,rainet/4.0.5,samsung,,ok,hls,720,2744,,,,
+45,RaiMovie.it,https://raimovie1-dash-live.akamaized.net/dash/live/663983/raimovie1/manifest.mpd,,firetv samsung,,ok,dash,900,3545,,,,
+46,RaiMovie.it,https://raimovie3-live.akamaized.net/hls/live/2018010/raimovie3/raimovie3/playlist.m3u8,rainet/4.0.5,samsung,,ok,hls,720,2769,,,,
+47,RaiPremium.it,https://raipremium1-dash-live.akamaized.net/dash/live/663979/raipremium1/manifest.mpd,,firetv samsung,,ok,dash,900,4003,,,,
+48,RaiPremium.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746992&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,,samsung,ok,hls,720,2793,AES-128,vlc ffmpeg,,
+50,RaiPremium.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746992&output=7&forceUserAgent=hbbtv&ext=.mpd,,samsung,,ok,dash,720,2638,,vlc ffmpeg,,
+52,RaiPremium.it,https://raipremium1-push.cdn.netrw.it/rai/dash/live/raipremium/manifest.mpd,,samsung,,ok,dash,720,2638,,,,
+53,Cielo.it,https://hlslive-web-gcdn-skycdn-it.akamaized.net/TACT/11219/cieloweb/master.m3u8?hdnts=st=1764666351~exp=1829466206~acl=/*~hmac=b0e9165b6c55027903ad103c8219f363d8765eb300c0d9a339e9767fc3509556,,samsung,,ok,hls,480,3096,,,,
+54,TwentySeven.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-ts/ts-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+55,TwentySeven.it,https://live03-col.msf.cdn.mediaset.net/live/ch-ts/ts-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
+56,TV2000.it,https://hls-live-tv2000.akamaized.net/hls/live/2028510/tv2000/master.m3u8,,samsung,,ok,hls,1080,3344,,,,
+57,TV2000.it,https://hls.live2.meride.tv/hls/live/2028947/pu934tjb/playlist.m3u8,,samsung,,ok,hls,1080,3344,,,,
+58,La7Cinema.it,http://102.129.186.182:81/la7d/index.m3u8,,samsung,,ok,hls,720,4840,,,,
+59,La5.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-ka/ka-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+60,La5.it,https://live03-col.msf.cdn.mediaset.net/live/ch-ka/ka-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
+61,RealTime.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/REALTIME/CMAF/index.m3u8,,samsung,,ok,hls,1080,7119,,,,
+220,RealTime.it,http://102.129.186.182:81/realtime/index.m3u8,,,,ok,hls,720,4790,,,,"gestore del feed non noto; verificato 2026-12-29: logo, ritardo -5 ms"
+62,QVC.it,https://qvcit-live5.akamaized.net/hls/live/20001203/livestreamqvcit01/master.m3u8,,samsung,,ok,hls,720,2739,,,,
+63,FoodNetwork.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/FOODNETWORK/CMAF/index.m3u8,,samsung,,ok,hls,1080,7119,,,,
+64,Cine34.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-b6/b6-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+65,Cine34.it,https://live03-col.msf.cdn.mediaset.net/live/ch-b6/b6-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
+66,Focus.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-fu/fu-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+67,Focus.it,https://live03-col.msf.cdn.mediaset.net/live/ch-fu/fu-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
+68,RTL102.5TV.it,https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S97044836/tbbP8T1ZRPBL/playlist_video.m3u8,,samsung,,ok,hls,1080,3256,,,,
+227,RTL102.5TV.it,https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-4esvvmnm092oc.m3u8?ads.device_did=test&ads.device_dnt=0&ads.app_domain=x&ads.app_name=x&ads.consent=x&ads.ssai_vendor=SSSLIVE&ads.privacy_values=x&ads.private1=x&ads.service_id=IT3000010NB,,,,ok,hls,1080,6242,,,,"verificato 2026-12-29: logo, ritardo 6 ms"
+69,DiscoveryChannel.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/WARNERTV/CMAF/index.m3u8,,samsung,,ok,hls,1080,7119,,,,
+70,DiscoveryChannel.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/DISCOVERYCHANNEL/CMAF/index.m3u8,,samsung,,ok,hls,1080,7119,,,,
+71,Giallo.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/GIALLO/CMAF/index.m3u8,,samsung,,ok,hls,1080,7119,,,,
+72,TopCrime.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-lt/lt-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+73,TopCrime.it,https://live03-col.msf.cdn.mediaset.net/live/ch-lt/lt-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
+74,Boing.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-kb/kb-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+75,Boing.it,https://live02-col.msf.cdn.mediaset.net/live/ch-kb/kb-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+76,Boing.it,https://live03-col.msf.cdn.mediaset.net/live/ch-kb/kb-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
+77,K2.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-2k/2k-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,vlc,,
+78,K2.it,https://live03-col.msf.cdn.mediaset.net/live/ch-2k/2k-clr.isml/manifest_hd.mpd,,samsung,,ok,dash,1080,4800,,,,
+79,RaiGulp.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746953&output=7&forceUserAgent=hbbtv&ext=.mpd,,firetv samsung,,ok,dash,900,3523,,vlc ffmpeg,,
+81,RaiGulp.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746953&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,,samsung,ok,hls,720,2793,AES-128,vlc ffmpeg,,
+83,RaiGulp.it,https://raigulp1-push.cdn.netrw.it/rai/dash/live/raigulp/manifest.mpd,,samsung,,ok,dash,900,3523,,,,
+84,RaiYoyo.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746899&output=7&forceUserAgent=hbbtv&ext=.mpd,,firetv samsung,,ok,dash,900,3038,,vlc ffmpeg,,
+86,RaiYoyo.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746899&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,,samsung,ok,hls,720,2793,AES-128,vlc ffmpeg,,
+88,RaiYoyo.it,https://raiyoyo1-dash-live.akamaized.net/dash/live/663949/raiyoyo1/manifest.mpd,,samsung,,ok,dash,900,3038,,,,
+89,RaiYoyo.it,https://raiyoyo1-push.cdn.netrw.it/rai/dash/live/raiyoyo/manifest.mpd,,samsung,,ok,dash,900,3038,,,,
+90,RaiYoyo.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/rai_yoyo/live.livx/playlist.m3u8,,samsung,,ok,hls,540,3192,,,,gestore del feed non noto
+91,Cartoonito.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-la/la-clr.isml/index.m3u8,HbbTV/1.6.1,samsung,,ok,hls,1080,5704,,,,
+92,Cartoonito.it,https://live02-col.msf.cdn.mediaset.net/live/ch-la/la-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
+93,Cartoonito.it,https://live03-col.msf.cdn.mediaset.net/live/ch-la/la-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
+94,Super!.it,https://495c5a85d9074f29acffeaea9e0215eb.msvdn.net/super/super_main/super_main_hbbtv/playlist.m3u8,,samsung,,ok,hls,720,3250,,,,
+95,RaiNews.it,https://d3k8wzt41aflvx.cloudfront.net/RAINEWS24/Live.m3u8,,firetv samsung,,ok,hls,1080,5915,,,45,gestore del feed non noto
+96,RaiNews.it,https://d27wu3gni4gipu.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-7i6bsjw4lfg88/ABCD/Rai/RaiNews24_IT/rainews1/playlist.m3u8,,samsung,,ok,hls,720,3293,,,,
+97,Italia2.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-i2/i2-clr.isml/index.m3u8,HbbTV/1.6.1,samsung,,ok,hls,1080,5704,,,,
+98,Italia2.it,https://live03-col.msf.cdn.mediaset.net/live/ch-i2/i2-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,ffmpeg,,su samsung la qualità sale lentamente
+99,TGCom24.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-kf/kf-clr.isml/index.m3u8,,,,ok,hls,1080,5704,,,,
+100,TGCom24.it,https://live03-col.msf.cdn.mediaset.net/live/ch-kf/kf-clr.isml/manifest.mpd,,,,ok,dash,1080,4800,,,,
+101,DMAX.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/DMAX/CMAF/index.m3u8,,,,ok,hls,1080,7119,,,,
+250,DMAX.it,http://102.129.186.182:81/dmax/index.m3u8,,,,ok,hls,1080,9790,,,,"gestore del feed non noto; verificato 2026-12-29: logo, ritardo -25 ms"
+102,CasaItalia53.it,https://liveac915ha.streamcloud.it/channel09/playlist.m3u8,,firetv samsung,,ok,hls,720,3275,,,,
+103,CasaItalia53.it,https://ovp-live.akamaized.net/ac115_live/canale3.smil/playlist.m3u8,,,,ok,hls,576,1100,AES-128,,,
+104,RaiStoria.it,https://d3k8wzt41aflvx.cloudfront.net/RAIStoria/Live.m3u8,,firetv samsung,,ok,hls,1080,5572,,,60,gestore del feed non noto
+105,RaiStoria.it,https://raistoria3-live.akamaized.net/hls/live/2018017/raistoria3/raistoria3/playlist.m3u8,HbbTV/1.6.1,,,ok,hls,720,2835,,,,
+106,RaiStoria.it,https://raistoria1-dash-live.akamaized.net/dash/live/663959/raistoria1/manifest.mpd,,,,ok,dash,900,3584,,,,
+107,MediasetExtra.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-kq/kq-clr.isml/index.m3u8,HbbTV/1.6.1,,,ok,hls,1080,5704,,,,
+108,MediasetExtra.it,https://live03-col.msf.cdn.mediaset.net/live/ch-kq/kq-clr.isml/manifest.mpd,,,,ok,dash,1080,4800,,ffmpeg,,
+109,HGTV.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/HGTV/CMAF/index.m3u8,,,,ok,hls,1080,7119,,,,
+110,Italiana.it,https://d3k8wzt41aflvx.cloudfront.net/RAIScuola/Live.m3u8,,firetv samsung,,ok,hls,1080,5572,,,26,gestore del feed non noto
+111,Italiana.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=747011&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,,samsung,ok,hls,720,2869,AES-128,vlc ffmpeg,,
+113,Italiana.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=747011&output=7&forceUserAgent=hbbtv&ext=.mpd,,,,ok,dash,720,2753,,vlc ffmpeg,,
+115,Italiana.it,https://raiscuola1-dash-live.akamaized.net/dash/live/663975/raiscuola1/manifest.mpd,,,,ok,dash,720,2753,,,,
+116,Italiana.it,https://raiscuola1-push.cdn.netrw.it/rai/dash/live/raiscuola/manifest.mpd,,,,ok,dash,720,2753,,,,
+117,RaiSport.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=358025&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,firetv,samsung,ok,hls,1080,5689,AES-128,vlc ffmpeg,,
+119,RaiSport.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=358025&output=7&forceUserAgent=hbbtv&ext=.mpd,,,,ok,dash,900,3587,,vlc ffmpeg,,
+121,RaiSport.it,https://raisport1-push.cdn.netrw.it/rai/dash/live/raisport/manifest.mpd,,,,ok,dash,900,3587,,,,
+122,RaiSport.it,https://raisportuno3-live.akamaized.net/hls/live/2018008/raisportuno3/raisportuno3/playlist.m3u8,,,,ok,hls,720,2768,,,,
+123,DiscoveryTurbo.it,https://streaming.aurora.enhanced.live/live/mpc/enl0eG1mLmVncmVzcy5mZDJ2eHI=/out/v1/IT_SIMULCAST/TURBO/CMAF/index.m3u8,,,,ok,hls,1080,7119,,,,
+124,Sportitalia.it,https://distribution.sportitalialive.it/sportitalia/sihd_abr2/playlist.m3u8,HbbTV/1.6.1,,,ok,hls,1080,4000,,,,
+125,Sportitalia.it,https://sportsitalia-samsungitaly.amagi.tv/playlist.m3u8,,,,ok,hls,1080,4716,,,,
+126,DonnaTV.it,https://5f11919dca3bd.streamlock.net/donnatv/donnatv/playlist.m3u8,,,,ok,hls,576,1197,,,,
+127,SuperTennis.it,https://live-embed.supertennix.hiway.media/restreamer/supertennix_client/gpu-a-c0-16/restreamer/outgest/aa3673f1-e178-44a9-a947-ef41db73211a/manifest.m3u8,,,,ok,hls,1080,7715,,,,
+128,SuperTennis.it,https://d2bbbc1corbwv1.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-bllikk0toovuo/SupertennisIT.m3u8,,,,ok,hls,1080,6542,,,,
+129,AlmaTv.it,https://5f11919dca3bd.streamlock.net/almatv/almatv/playlist.m3u8,,,,ok,hls,576,1705,,,,
+130,Radio105TV.it,https://live02-seg.msr.cdn.mediaset.net/live/ch-ec/ec-clr.isml/index.m3u8,HbbTV/1.6.1,,,ok,hls,1080,5704,,,,
+131,Radio105TV.it,https://live02-col.msr.cdn.mediaset.net/live/ch-ec/ec-clr.isml/index.m3u8,,,,ok,hls,1080,5704,,,,
+132,Radio105TV.it,https://live03-col.msr.cdn.mediaset.net/live/ch-ec/ec-clr.isml/manifest.mpd,,,,ok,dash,1080,4800,,,,
+133,R101TV.it,https://live02-seg.msr.cdn.mediaset.net/live/ch-er/er-clr.isml/index.m3u8,HbbTV/1.6.1,,,ok,hls,1080,5704,,,,
+134,R101TV.it,https://live02-col.msr.cdn.mediaset.net/live/ch-er/er-clr.isml/index.m3u8,,,,ok,hls,1080,5704,,,,
+135,R101TV.it,https://live03-col.msr.cdn.mediaset.net/live/ch-er/er-clr.isml/manifest.mpd,,,,ok,dash,1080,4800,,,,
+136,BOMChannel.it,https://5f22d76e220e1.streamlock.net/canale6/canale6/playlist.m3u8,HbbTV/1.6.1,,,ok,hls,720,1818,,,,
+137,myDeejay.it,https://4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S85984808/sMO0tz9Sr2Rk/playlist.m3u8,,,,ok,hls,1080,3455,,,,
+268,myDeejay.it,https://streamcdnb4-4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S85984808/sMO0tz9Sr2Rk/playlist.m3u8,,,,ok,hls,1080,3455,,,,"verificato 2026-12-29: logo, ritardo 0 ms"
+138,RadioItalia.it,https://radioitaliatv.akamaized.net/hls/live/2093117/RadioitaliaTV/master.m3u8,,,,ok,hls,576,1300,,,,
+139,CusanoItaliaTV.it,https://router.xdevel.com/video0s975363-69/stream/playlist.m3u8,,,,ok,hls,1080,2815,,,,
+140,TelePadrePio.it,https://600f07e114306.streamlock.net/PadrePioTV/livestream/playlist.m3u8,,,,ok,hls,1080,2112,,,,
+141,RadioKissKiss.it,https://kk.fluid.stream/KKMulti/smil:KissKissTV.smil/playlist.m3u8,,,,ok,hls,720,3128,,,,
+142,RadioKissKiss.it,https://59253971be783.streamlock.net/KissKissTV/KissKissTV.stream/playlist.m3u8,,,,ok,hls,360,1155,,,,
+143,RaiRadio2.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=5674080&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,firetv,samsung,ok,hls,720,2973,AES-128,vlc ffmpeg,,
+145,RaiRadio2.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=5674080&output=7&forceUserAgent=hbbtv&ext=.mpd,,,,ok,dash,720,2868,,vlc ffmpeg,,
+147,RaiRadio2.it,https://visualradiodue3-live.akamaized.net/hls/live/2034078/visualradiodue3/visualradiodue3/playlist.m3u8,,,,ok,hls,720,3232,,,,
+148,RadioRadioTV.it,https://200912.global.ssl.fastly.net/646b335e2291a2022444bb7c/live_abeef7b0903711eeb7c62796fbf7de76/index.m3u8,,,,ok,hls,720,1500,,,,
+149,MariaVisionItalia.it,https://1601580044.rsc.cdn77.org/live/_jcn_/amlst:CHANNEL_2/playlist.m3u8,,,,ok,hls,1080,1428,,,,
+150,GamberoRosso.it,https://amg14891-amg14891c3-amgplt0165.playout.now3.amagi.tv/playlist/amg14891-amg14891c3-amgplt0165/playlist.m3u8,,firetv samsung,,ok,hls,1080,5060,,,,
+151,GamberoRosso.it,https://jmp2.uk/plu-6971fc07c945e6e4e5bc46bf.m3u8,,,,ok,hls,0,3321,AES-128,,,
+152,RadioFreccia.it,https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S3160845/0tuSetc8UFkF/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,
+277,RadioFreccia.it,https://streamcdnb1-dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S3160845/0tuSetc8UFkF/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,"verificato 2026-12-29: logo, ritardo 0 ms"
+153,BIKE.it,https://018e1901ad234f04ae16388eda6778e5.msvdn.net/live/S94763187/reFXDHQfBndw/playlist.m3u8,,,,ok,hls,1080,3920,,,,
+154,ByoBlu.it,https://db142859fd5541b09de25d6507f1f2d3.msvdn.net/live/S17501676/oIxAsgEEA46M/playlist.m3u8,,,,ok,hls,1080,1266,,,,
+155,RDS-social.it,https://stream.rdstv.radio/index.m3u8,,,,ok,hls,1080,9612,,,,
+156,RadioZeta.it,https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S9346184/XEx1LqlYbNic/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,
+280,RadioZeta.it,https://streamcdnb1-dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S9346184/XEx1LqlYbNic/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,"verificato 2026-12-29: logo, ritardo 0 ms"
+157,RTL102.5News.it,https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S38122967/2lyQRIAAGgRR/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,
+158,VaticanMedia.va,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/vatican_media_europa/live.livx/playlist.m3u8,,,,ok,hls,720,5192,,,,
+159,RadioCapitalTv.it,https://4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S35394734/Z6U2wGoDYANk/playlist.m3u8,,,,ok,hls,720,2658,,,,
+160,M2OTv.it,https://4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S62628868/uhdWBlkC1AoO/playlist.m3u8,,,,ok,hls,1080,3462,,,,
+281,M2OTv.it,https://streamcdnb2-4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S62628868/uhdWBlkC1AoO/playlist.m3u8,,,,ok,hls,1080,3462,,,,"verificato 2026-12-29: logo, ritardo 0 ms"
+161,RadioMontecarlo.it,https://live02-seg.msr.cdn.mediaset.net/live/ch-bb/bb-clr.isml/index.m3u8,HbbTV/1.6.1,,,ok,hls,1080,5704,,,,
+162,RadioMontecarlo.it,https://live02-col.msr.cdn.mediaset.net/live/ch-bb/bb-clr.isml/index.m3u8,,,,ok,hls,1080,5704,,,,
+164,RadioMontecarlo.it,https://live03-col.msr.cdn.mediaset.net/live/ch-bb/bb-clr.isml/manifest.mpd,,,,ok,dash,1080,4800,,,,
+165,VirginRadioTV.it,https://live02-seg.msr.cdn.mediaset.net/live/ch-ew/ew-clr.isml/index.m3u8,HbbTV/1.6.1,,,ok,hls,1080,5704,,,,
+166,VirginRadioTV.it,https://live02-col.msr.cdn.mediaset.net/live/ch-ew/ew-clr.isml/index.m3u8,,,,ok,hls,1080,5704,,,,
+167,VirginRadioTV.it,https://live03-col.msr.cdn.mediaset.net/live/ch-ew/ew-clr.isml/manifest.mpd,,,,ok,dash,1080,4800,,,,
+168,ClassCNBC.it,https://amg14891-amg14891c5-amgplt0020.playout.now3.amagi.tv/playlist.m3u8,,,,ok,hls,1080,5060,,,,
+169,ClassCNBC.it,https://amg14891-amg14891c5-amgplt0148.playout.now3.amagi.tv/ts-eu-w1-n2/playlist/amg14891-amg14891c5-amgplt0148/playlist.m3u8,,,,ok,hls,1080,5060,,,,
+170,SuperSix.it,https://5db313b643fd8.streamlock.net/SUPERSIXLombardia/SUPERSIXLombardia/playlist.m3u8,,,,ok,hls,720,1541,,,,
+171,SuperSix.it,https://5f22d76e220e1.streamlock.net/supersixnew/supersixnew/playlist.m3u8,,,,ok,hls,720,1504,,,,

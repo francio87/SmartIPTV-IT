@@ -2,7 +2,7 @@ name: release
 on:
   push:
     branches: [main]
-    paths: [channels.csv]
+    paths: [channels.csv, streams.csv, candidati.csv, build.py, 'iptv-it-*.m3u']
 permissions:
   contents: write
 concurrency: release
@@ -16,7 +16,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 build.py --check
+      - run: python3 build.py && python3 build.py --check
+      - name: Save generated playlists
+        run: |
+          git add -- 'iptv-it-*.m3u'
+          git diff --cached --quiet && exit 0
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Rigenera le playlist'
+          git push
       - name: Release with channel changelog
         env:
           GH_TOKEN: ${{ github.token }}
@@ -24,22 +31,23 @@ jobs:
         run: |
           set -euo pipefail
           prev=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+          if [ -n "$prev" ] && git diff --quiet "$prev" HEAD -- 'iptv-it-*.m3u'; then echo "playlist invariate: nessuna release"; exit 0; fi
           {
             echo "## Canali"
-            for f in iptv-it-hls.m3u iptv-it-dash-variant.m3u; do
-              if [ -n "$prev" ]; then git show "$prev:$f" > old.m3u 2>/dev/null || echo "#EXTM3U" > old.m3u
+            for f in iptv-it-hls.m3u iptv-it-hls-dash.m3u iptv-it-hls-dash-samsung.m3u; do
+              # playlist nuova: confronto con la HLS della release precedente
+              if [ -n "$prev" ]; then git show "$prev:$f" > old.m3u 2>/dev/null || git show "$prev:iptv-it-hls.m3u" > old.m3u
               else echo "#EXTM3U" > old.m3u; fi
               printf '\n### %s\n\n' "$f"
               python3 check.py --diff old.m3u "$f"
             done
             printf '\n## Modifiche\n\n'
-            git log --format='- %s' ${prev:+$prev..}HEAD -- channels.csv build.py
+            git log --format='- %s' ${prev:+$prev..}HEAD -- channels.csv streams.csv candidati.csv build.py
             raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main"
             printf '\n## URL playlist\n\n| Playlist | URL |\n|---|---|\n'
-            printf '| HLS | `%s/iptv-it-hls.m3u` |\n| DASH | `%s/iptv-it-dash-variant.m3u` |\n' "$raw" "$raw"
+            printf '| Solo HLS | `%s/iptv-it-hls.m3u` |\n| HLS e DASH (Fire TV) | `%s/iptv-it-hls-dash.m3u` |\n| Samsung | `%s/iptv-it-hls-dash-samsung.m3u` |\n| Debug, tutti gli stream | `%s/iptv-it-debug.m3u` |\n' "$raw" "$raw" "$raw" "$raw"
           } > notes.md
-          if [ "$(grep -c ': nessuno$' notes.md)" -eq 6 ]; then echo "playlist invariate: nessuna release"; exit 0; fi
           tag=$(date +%Y.%m.%d); n=1; base=$tag
           while git rev-parse -q --verify "refs/tags/$tag" >/dev/null; do n=$((n+1)); tag="$base-$n"; done
-          gh release create "$tag" iptv-it-hls.m3u iptv-it-dash-variant.m3u \
-            --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+          gh release create "$tag" iptv-it-hls.m3u iptv-it-hls-dash.m3u iptv-it-hls-dash-samsung.m3u iptv-it-debug.m3u \
+            --target "$(git rev-parse HEAD)" --title "$tag" --notes-file notes.md
