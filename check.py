@@ -5,6 +5,7 @@ Uso:   python3 check.py                  # report su stdout
        python3 check.py --offline        # solo controlli sui file, senza rete (CI)
        python3 check.py --telegram       # + notifica (env TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
        python3 check.py --changes-only   # stdout solo se il report cambia (scheduler, cron)
+       python3 check.py --update         # prova tutti gli stream di streams.csv con piu' user-agent e aggiorna le misure
        python3 check.py --diff OLD NEW   # canali aggiunti/rimossi/modificati (file o URL), in markdown
 Exit:  0 nessun problema confermato, 1 problemi confermati, 2 esito non affidabile (rete).
 
@@ -16,6 +17,8 @@ Anti falsi positivi:
   - se fallisce ancora, ffprobe (se installato) fa da seconda opinione;
   - se fallisce piu' del 50% dei canali, il problema e' locale: run scartato;
   - un canale e' "rotto" solo dopo N run consecutivi falliti (default 2, stato in .check-state.json).
+Alternative: ogni run prova anche gli stream di streams.csv non in uso; se un canale si rompe, il report
+indica quale alternativa funziona. Un'alternativa ferma non genera notifiche.
 Numerazione: le playlist sono generate da channels.csv (LCN ufficiale MIMIT, colonna fonte);
 avvisa se il MIMIT pubblica una tabella nuova non ancora recepita.
 """
@@ -35,6 +38,14 @@ import urllib.request
 from datetime import datetime
 
 DEFAULT_UA = "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/4.0 Chrome/76.0.3809.146 TV Safari/537.36"
+UAS = {  # alcuni server filtrano lo user-agent: dispositivi di riferimento + player comuni
+    "samsung": "Mozilla/5.0 (SMART-TV; LINUX; Tizen 4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/4.0 TV Safari/538.1",
+    "firetv": "Dalvik/2.1.0 (Linux; U; Android 9; AFTMM Build/PS7633)",
+    "exoplayer": "ExoPlayerLib/2.19.1",
+    "hbbtv": "HbbTV/1.6.1",
+    "vlc": "VLC/3.0.20 LibVLC/3.0.20",
+    "ffmpeg": "Lavf/60.16.100",
+}
 CANARIES = ["https://www.google.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace", "https://www.rai.it/"]
 TIMEOUT = 20
 MIMIT_PAGE = ("https://www.mimit.gov.it/it/comunicazioni/televisione/"
@@ -56,6 +67,11 @@ def fetch(url, ua, limit):
         raise Bad(f"rete: {e.reason}")
     except (TimeoutError, OSError) as e:
         raise Bad(f"rete: {e}")
+
+
+def fetch_text(url, ua):
+    url, body = fetch(url, ua, 2_000_000)
+    return url, body.decode("utf-8", "replace").replace("\r", "")  # CRLF: "NONE\r" sembrerebbe un DRM
 
 
 def read_text(path):
@@ -103,8 +119,21 @@ def lint(chans):
     return errs
 
 
-def load_sources(path):
-    """channels.csv: righe con colonna `fonte` (tabella LCN MIMIT recepita). Assente = controllo MIMIT saltato."""
+def lint_streams(rows, streams):
+    ids, urls = [r["tvg-id"] for r in rows], [s["url"] for s in streams]
+    have = {s["tvg-id"] for s in streams}
+    return ([f"streams.csv: tvg-id sconosciuto {i}" for i in sorted(have - set(ids))]
+            + [f"streams.csv: nessuno stream per {i}" for i in ids if i not in have]
+            + [f"streams.csv: url duplicato {u}" for u in sorted({u for u in urls if urls.count(u) > 1})])
+
+
+def sibling(path, name):
+    return (urllib.parse.urljoin(path, name) if "://" in path
+            else os.path.join(os.path.dirname(os.path.abspath(path)), name))
+
+
+def load_csv(path):
+    """channels.csv o streams.csv; assente = lista vuota (controlli relativi saltati)."""
     try:
         return list(csv.DictReader(read_text(path).splitlines()))
     except (OSError, Bad):
@@ -163,8 +192,7 @@ def valid_segment(b):
 
 def check_media(url, ua, text=None):
     if text is None:
-        url, body = fetch(url, ua, 2_000_000)
-        text = body.decode("utf-8", "replace")
+        url, text = fetch_text(url, ua)
     if "#EXTM3U" not in text[:200]:
         raise Bad("non e' una playlist HLS")
     enc = check_keys(text, url, ua)
@@ -177,6 +205,7 @@ def check_media(url, ua, text=None):
         raise Bad("segmento vuoto")
     if not enc and not valid_segment(b):  # ponytail: segmenti AES-128 non decifrabili con stdlib, basta chiave valida
         raise Bad("segmento non riconosciuto (non e' video/audio)")
+    return enc
 
 
 def check_dash(url, ua, mpd):
@@ -206,26 +235,35 @@ def check_dash(url, ua, mpd):
         raise Bad("segmento DASH non riconosciuto")
 
 
-def check_channel(c):
-    ua = c.get("user-agent") or DEFAULT_UA
-    url, body = fetch(c["url"], ua, 2_000_000)
-    text = body.decode("utf-8", "replace")
+def probe(url, ua, full=True):
+    """Verifica lo stream con quello user-agent e misura il massimo tra le varianti che funzionano davvero.
+    full=False: basta la prima variante valida (per confrontare gli user-agent senza rifare tutte le misure)."""
+    url, text = fetch_text(url, ua)
+    num = lambda rx, t: max(map(int, re.findall(rx, t)), default=0)
     if "<MPD" in text[:1000]:
-        return check_dash(url, ua, text)
+        check_dash(url, ua, text)
+        video = re.search(r'<AdaptationSet[^>]*mimeType="video/mp4".*?</AdaptationSet>', text, re.S).group(0)
+        return {"tipo": "dash", "altezza": num(r'\b(?:maxH|h)eight="(\d+)"', video),
+                "kbps": num(r'\bbandwidth="(\d+)"', video) // 1000, "cifratura": ""}
     if "#EXTM3U" not in text[:200]:
         raise Bad("non e' una playlist HLS")
-    if "#EXT-X-STREAM-INF" not in text:
-        return check_media(url, ua, text)
     lines = text.splitlines()
-    variants = [urllib.parse.urljoin(url, lines[i + 1].strip()) for i, l in enumerate(lines[:-1])
+    variants = [(l, urllib.parse.urljoin(url, lines[i + 1].strip())) for i, l in enumerate(lines[:-1])
                 if l.startswith("#EXT-X-STREAM-INF")]
-    errors = []
-    for v in variants:  # ponytail: basta una variante valida; tracce audio separate non verificate
+    good, errors = [], []
+    for attrs, v in variants or [("", url)]:  # ponytail: tracce audio separate non verificate
         try:
-            return check_media(v, ua)
+            enc = check_media(v, ua, None if variants else text)
         except Bad as e:
             errors.append(str(e))
-    raise Bad(f"nessuna variante funzionante ({errors[0] if errors else 'lista vuota'})")
+            continue
+        good.append((num(r"RESOLUTION=\d+x(\d+)", attrs), num(r"[:,]BANDWIDTH=(\d+)", attrs) // 1000, enc))
+        if not full:
+            break
+    if not good:
+        raise Bad(f"nessuna variante funzionante ({errors[0]})" if variants else errors[0])
+    return {"tipo": "hls", "altezza": max(g[0] for g in good), "kbps": max(g[1] for g in good),
+            "cifratura": "AES-128" if any(g[2] for g in good) else ""}
 
 
 def ffprobe_ok(c):
@@ -242,9 +280,12 @@ def ffprobe_ok(c):
 
 
 def run_checks(chans, retries, wait, workers):
+    """-> (falliti {url: motivo}, misure {url: probe()})"""
+    info = {}
+
     def one(c):
         try:
-            check_channel(c)
+            info[c["url"]] = probe(c["url"], c.get("user-agent") or DEFAULT_UA)
             return None
         except Bad as e:
             return str(e)
@@ -265,7 +306,53 @@ def run_checks(chans, retries, wait, workers):
     for c in pending:  # seconda opinione; ffprobe ignora il DRM solo a volte, quindi il DRM resta rotto
         if not fails[c["url"]].startswith("DRM") and ffprobe_ok(c):
             del fails[c["url"]]
-    return fails
+    return fails, info
+
+
+def bad_uas(url):
+    """User-agent rifiutati dal server (tre tentativi distanziati: alcune CDN danno errori casuali)."""
+    def ok(ua):
+        for i in range(3):
+            time.sleep(5 * i)
+            try:
+                probe(url, ua, full=False)
+                return True
+            except Exception:
+                pass
+        return False
+    return [name for name, ua in UAS.items() if not ok(ua)]
+
+
+def update(path, a):
+    """Misura ogni stream di streams.csv e riscrive le colonne stato, tipo, altezza, kbps, cifratura, ua-ko."""
+    streams = load_csv(path)
+    names = {r["tvg-id"]: r["name"] for r in load_csv(sibling(path, "channels.csv"))}
+    if not streams or not online():
+        print("streams.csv assente o nessuna connessione: niente da aggiornare.")
+        return 2
+    fails, info = run_checks([dict(s, name=names.get(s["tvg-id"], s["tvg-id"])) for s in streams],
+                             a.retries, a.retry_wait, a.workers)
+    if len(fails) / len(streams) > a.max_fail_ratio:
+        print(f"{len(fails)}/{len(streams)} stream falliti: probabile problema di rete locale, file non modificato.")
+        return 2
+    alive = [s for s in streams if s["url"] in info]
+    with cf.ThreadPoolExecutor(a.workers) as ex:
+        uas = dict(zip([s["url"] for s in alive], ex.map(bad_uas, [s["url"] for s in alive])))
+    for s in streams:
+        u = s["url"]
+        s["stato"] = "ko" if u in fails else "ok"
+        s.update(info.get(u, {}))  # se fallisce restano le ultime misure note
+        if u in uas:
+            s["ua-ko"] = " ".join(uas[u])
+        print(f"{s['stato']} | {names.get(s['tvg-id'], s['tvg-id'])} | {s['tipo']} {s['altezza']}p {s['kbps']} kbps"
+              f"{' ' + s['cifratura'] if s['cifratura'] else ''}{' | rifiuta: ' + s['ua-ko'] if s['ua-ko'] else ''}"
+              f"{' | ' + fails[u] if u in fails else ''} | {u[:110]}")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, streams[0].keys(), lineterminator="\n")
+        w.writeheader()
+        w.writerows(streams)
+    print(f"\n{len(streams) - len(fails)}/{len(streams)} stream OK. Ora: python3 build.py")
+    return 0
 
 
 def online():
@@ -293,6 +380,7 @@ def main():
     ap.add_argument("--playlist", action="append", help="file locale o URL, ripetibile (default: le due playlist)")
     ap.add_argument("--channels", help="sorgente (default: channels.csv accanto alla prima playlist)")
     ap.add_argument("--offline", action="store_true", help="solo controlli sui file, senza rete")
+    ap.add_argument("--update", action="store_true", help="misura tutti gli stream e aggiorna streams.csv")
     ap.add_argument("--state", default=os.path.join(here, ".check-state.json"))
     ap.add_argument("--confirm", type=int, default=2, help="run consecutivi falliti prima di segnalare (default 2)")
     ap.add_argument("--retries", type=int, default=2)
@@ -304,6 +392,8 @@ def main():
     ap.add_argument("--changes-only", action="store_true",
                     help="stdout vuoto salvo report cambiato (per scheduler che inoltrano lo stdout)")
     a = ap.parse_args()
+    if a.update:
+        return update(os.path.join(here, "streams.csv"), a)
 
     playlists = a.playlist or [os.path.join(here, f) for f in ("iptv-it-hls.m3u", "iptv-it-dash-variant.m3u")]
     chans, errs = [], []
@@ -314,12 +404,15 @@ def main():
         chans += [c for c in cs if c["url"] not in {x["url"] for x in chans}]
     toks = tokens(chans, a.warn_days)
     numbering = []
+    src = a.channels or sibling(playlists[0], "channels.csv")
+    lcn_rows, streams = load_csv(src), load_csv(sibling(src, "streams.csv"))
+    if streams:
+        errs += lint_streams(lcn_rows, streams)
     if a.offline:
         print("\n".join(errs) or "file OK")
         return 1 if errs else 0
-    src = a.channels or (urllib.parse.urljoin(playlists[0], "channels.csv") if "://" in playlists[0]
-                         else os.path.join(os.path.dirname(os.path.abspath(playlists[0])), "channels.csv"))
-    lcn_rows = load_sources(src)
+    used, by_id = {c["url"] for c in chans}, {r["tvg-id"]: r["name"] for r in lcn_rows}
+    alts = [dict(s, name=by_id.get(s["tvg-id"], s["tvg-id"])) for s in streams if s["url"] not in used]
 
     if not online():
         if not a.changes_only:
@@ -327,7 +420,8 @@ def main():
         return 2
     if lcn_rows:
         numbering += mimit_new(lcn_rows)
-    fails = run_checks(chans, a.retries, a.retry_wait, a.workers)
+    allfails, _ = run_checks(chans + alts, a.retries, a.retry_wait, a.workers)
+    fails = {u: r for u, r in allfails.items() if u in used}
     if chans and len(fails) / len(chans) > a.max_fail_ratio:
         if not a.changes_only:
             print(f"{len(fails)}/{len(chans)} canali falliti: probabile problema di rete locale, run scartato.")
@@ -341,7 +435,13 @@ def main():
     names = {c["url"]: c["name"] for c in chans}
     cur = {u: {"n": prev.get(u, {}).get("n", 0) + 1, "reason": r} for u, r in fails.items()}
     bad = sorted(names[u] for u, v in cur.items() if v["n"] >= a.confirm)
-    broken = [f"{names[u]}: {v['reason']} ({v['n']} run)" for u, v in cur.items() if v["n"] >= a.confirm]
+    ids = {c["url"]: c.get("tvg-id") for c in chans}
+
+    def alt(u):
+        ok = [s["url"] for s in alts if s["tvg-id"] == ids[u] and s["url"] not in allfails]
+        return f"\n    alternativa OK: {ok[0]}" if ok else "\n    nessuna alternativa funzionante" if alts else ""
+
+    broken = [f"{names[u]}: {v['reason']} ({v['n']} run){alt(u)}" for u, v in cur.items() if v["n"] >= a.confirm]
     watch = [f"{names[u]}: {v['reason']} ({v['n']}/{a.confirm})" for u, v in cur.items() if v["n"] < a.confirm]
     recovered = [names[u] for u, v in prev.items() if u in names and u not in cur and v["n"] >= a.confirm]
 
@@ -349,10 +449,13 @@ def main():
                 ("TOKEN", toks)]
     body = "\n".join(f"\n{t}\n" + "\n".join(f"  - {x}" for x in xs) for t, xs in sections if xs)
     report = f"SmartIPTV-IT: {len(chans) - len(fails)}/{len(chans)} stream OK{body}"
+    dead = [f"{s['name']}: {allfails[s['url']]} | {s['url']}" for s in alts if s["url"] in allfails]
     notify = a.telegram or a.changes_only
     key = json.dumps([bad, recovered, errs, numbering, toks]) if body else ""  # senza contatori/motivi: niente rinotifiche
     changed = bool(key) and key != state.get("notified")
     if not a.changes_only:
+        if alts:
+            print(f"Alternative: {len(alts) - len(dead)}/{len(alts)} OK" + "".join(f"\n  - {x}" for x in dead) + "\n")
         print(report + ("\n\nIN OSSERVAZIONE (non segnalati)\n" + "\n".join(f"  - {x}" for x in watch) if watch else ""))
     elif changed:
         print(report)
@@ -419,6 +522,26 @@ def _selftest():
             raise AssertionError(bad)
         except Bad:
             pass
+    global fetch
+    real, seg = fetch, b"\x47" + b"\0" * 187 + b"\x47"
+    var = "#EXT-X-STREAM-INF:AVERAGE-BANDWIDTH=9,BANDWIDTH={}000,RESOLUTION=1x{}\r\n{}\r\n"
+    pages = {"h://m": ("#EXTM3U\r\n" + var.format(9000, 1080, "h://ko") + var.format(3000, 720, "h://a")
+                       + var.format(1000, 360, "h://b")).encode(),
+             "h://a": b"#EXTM3U\r\n#EXT-X-KEY:METHOD=NONE\r\nh://s\r\n", "h://b": b"#EXTM3U\nh://s\n", "h://s": seg,
+             "h://e": b'#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI="h://k"\nh://s\n', "h://k": b"k" * 16}
+
+    def fake(url, ua, limit):
+        if url not in pages:
+            raise Bad("HTTP 404")
+        return url, pages[url]
+    fetch = fake
+    try:  # massimo tra le varianti vive (non la 1080p morta); CRLF non e' DRM; AES-128 riconosciuto
+        assert probe("h://m", "") == {"tipo": "hls", "altezza": 720, "kbps": 3000, "cifratura": ""}
+        assert probe("h://e", "")["cifratura"] == "AES-128"
+    finally:
+        fetch = real
+    e = lint_streams([{"tvg-id": "a"}, {"tvg-id": "b"}], [{"tvg-id": "a", "url": "u"}, {"tvg-id": "z", "url": "u"}])
+    assert len(e) == 3, e
     print("selftest ok")
 
 

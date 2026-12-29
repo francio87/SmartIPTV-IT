@@ -1,45 +1,88 @@
 #!/usr/bin/env python3
-"""Genera le playlist da channels.csv (unica sorgente). Solo stdlib Python 3.8+.
+"""Genera le playlist da channels.csv (canali) e streams.csv (stream di ogni canale). Solo stdlib Python 3.8+.
 
 Uso:   python3 build.py           # scrive le playlist
-       python3 build.py --check   # exit 1 se le playlist nel repo non corrispondono a channels.csv (CI)
+       python3 build.py --check   # selftest + exit 1 se le playlist nel repo non corrispondono ai csv (CI)
 
-channels.csv: lcn, tvg-id, name, group, logo, user-agent, hls, dash, marchio, fonte
-  - iptv-it-hls.m3u           usa sempre `hls`
-  - iptv-it-dash-variant.m3u  usa `dash` quando presente (dispositivi che non riproducono HLS cifrato AES-128), altrimenti `hls`
-  - iptv-it.m3u               copia di iptv-it-hls.m3u per i vecchi URL (transizione)
+channels.csv: lcn, tvg-id, name, group, logo, marchio, fonte
+streams.csv:  piu' righe per canale, in ordine di preferenza
+  a mano:     tvg-id, url, user-agent, non-va-su (dispositivi su cui e' stato provato e non va: samsung, firetv), note
+  misurate:   stato, tipo, altezza, kbps, cifratura, ua-ko (le scrive `python3 check.py --update`)
+Per ogni dispositivo si usa il primo stream vivo e compatibile.
 """
 import csv
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTPUTS = {"iptv-it-hls.m3u": False, "iptv-it-dash-variant.m3u": True,  # file -> preferisci DASH
-           "iptv-it.m3u": False}  # ponytail: vecchio URL, togliere a fine transizione
+OUTPUTS = {"iptv-it-hls.m3u": "firetv", "iptv-it-dash-variant.m3u": "samsung",
+           "iptv-it.m3u": "firetv"}  # ponytail: vecchio URL, togliere a fine transizione
+TEST = "iptv-it-test.m3u"  # tutti gli stream dei canali con alternative, da provare sulla TV
 
 
-def render(rows, prefer_dash):
-    out = ["#EXTM3U"]
-    for r in sorted(rows, key=lambda r: int(r["lcn"])):
-        dash = prefer_dash and r["dash"]
-        ua = "" if dash or not r["user-agent"] else f' user-agent="{r["user-agent"]}"'
-        out.append(f'#EXTINF:-1 tvg-id="{r["tvg-id"]}" tvg-chno="{r["lcn"]}" tvg-logo="{r["logo"]}" tvg-country="IT" '
-                   f'tvg-language="Italiano" group-title="{r["group"]}"{ua},{r["name"]}')
-        out.append(r["dash"] if dash else r["hls"])
-    return "\n".join(out) + "\n"
+def pick(streams, device):
+    """Primo stream vivo e compatibile; altrimenti il primo vivo, poi il primo: un canale non sparisce mai."""
+    live = [s for s in streams if s["stato"] != "ko"]
+    fit = [s for s in live if device not in s["non-va-su"].split()
+           and not (device == "samsung" and s["cifratura"])]  # Tizen 4 non riproduce HLS AES-128
+    return (fit or live or streams)[0]
+
+
+def entry(r, s, name, lcn=True):
+    chno = f' tvg-chno="{r["lcn"]}"' if lcn else ""
+    ua = f' user-agent="{s["user-agent"]}"' if s["user-agent"] else ""
+    return (f'#EXTINF:-1 tvg-id="{r["tvg-id"]}"{chno} tvg-logo="{r["logo"]}" tvg-country="IT" '
+            f'tvg-language="Italiano" group-title="{r["group"]}"{ua},{name}\n{s["url"]}\n')
+
+
+def render(rows, streams, device):
+    return "#EXTM3U\n" + "".join(entry(r, pick(streams[r["tvg-id"]], device), r["name"]) for r in rows)
+
+
+def render_test(rows, streams):
+    out = "#EXTM3U\n"
+    for r in rows:
+        ss = streams[r["tvg-id"]]
+        for n, s in enumerate(ss, 1):
+            if len(ss) > 1 and s["stato"] != "ko":
+                q = f"{s['tipo']} {s['altezza']}p{' AES' if s['cifratura'] else ''}".upper().replace("P", "p")
+                out += entry(r, s, f"{r['name']} #{n} {q}", lcn=False)
+    return out
+
+
+def _selftest():
+    s = lambda u, **k: dict({"url": u, "stato": "ok", "cifratura": "", "non-va-su": ""}, **k)
+    ss = [s("ko", stato="ko"), s("aes", cifratura="AES-128"), s("no", **{"non-va-su": "samsung"}), s("ok")]
+    assert pick(ss, "firetv")["url"] == "aes" and pick(ss, "samsung")["url"] == "ok"
+    assert pick(ss[:2], "samsung")["url"] == "aes" and pick(ss[:1], "samsung")["url"] == "ko"
+
+
+def load(name):
+    with open(os.path.join(HERE, name), encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
 
 
 def main():
-    with open(os.path.join(HERE, "channels.csv"), encoding="utf-8", newline="") as f:
-        rows = list(csv.DictReader(f))
-    for r in rows:  # input al confine: niente righe incomplete o con virgolette che rompono #EXTINF
-        if not (r["lcn"].isdigit() and r["tvg-id"] and r["name"] and r["hls"].startswith(("http://", "https://"))):
+    rows, streams = load("channels.csv"), {}
+    for s in load("streams.csv"):  # input al confine: niente righe che rompono #EXTINF
+        if not s["url"].startswith(("http://", "https://")) or '"' in s["user-agent"]:
+            sys.exit(f"streams.csv: riga non valida: {s}")
+        streams.setdefault(s["tvg-id"], []).append(s)
+    for r in rows:
+        if not (r["lcn"].isdigit() and r["tvg-id"] and r["name"]):
             sys.exit(f"channels.csv: riga non valida: {r}")
-        if any('"' in r[k] for k in ("tvg-id", "name", "group", "logo", "user-agent")):
+        if any('"' in r[k] for k in ("tvg-id", "name", "group", "logo")):
             sys.exit(f"channels.csv: virgolette non ammesse: {r['name']}")
+        if r["tvg-id"] not in streams:
+            sys.exit(f"streams.csv: nessuno stream per {r['tvg-id']}")
+    rows.sort(key=lambda r: int(r["lcn"]))
+    texts = {name: render(rows, streams, device) for name, device in OUTPUTS.items()}
+    texts[TEST] = render_test(rows, streams)
+    if "--check" in sys.argv:
+        _selftest()
     stale = []
-    for name, prefer_dash in OUTPUTS.items():
-        path, text = os.path.join(HERE, name), render(rows, prefer_dash)
+    for name, text in texts.items():
+        path = os.path.join(HERE, name)
         if "--check" in sys.argv:
             try:
                 with open(path, encoding="utf-8") as f:
@@ -52,7 +95,7 @@ def main():
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
     if stale:
-        sys.exit(f"{', '.join(stale)} non allineati a channels.csv: eseguire python3 build.py")
+        sys.exit(f"{', '.join(stale)} non allineati ai csv: eseguire python3 build.py")
 
 
 if __name__ == "__main__":

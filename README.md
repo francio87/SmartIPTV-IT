@@ -14,21 +14,21 @@ Canali italiani in chiaro, testati su [Smart IPTV](https://siptv.app).
 
 | | Playlist | Quando |
 | --- | --- | --- |
-| ⭐ | [`iptv-it-hls.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-hls.m3u) | prima scelta, Rai fino a 1080p |
-| 🔁 | [`iptv-it-dash-variant.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-dash-variant.m3u) | se Rai 2, 3, Premium, Gulp, Yoyo, Italiana, Sport o Radio 2 non partono |
+| ⭐ | [`iptv-it-hls.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-hls.m3u) | prima scelta: Fire TV, Android e altri |
+| 🔁 | [`iptv-it-dash-variant.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-dash-variant.m3u) | Samsung, o se qualche canale Rai non parte |
 
 Una non va? Prova l'altra.
 
 | 📱 Dispositivo | Playlist |
 | --- | --- |
-| Samsung 2018 (Tizen 4) | 🔁 DASH |
-| Fire TV | ⭐ HLS (vanno entrambe) |
-| IPTV Extreme | ⭐ HLS |
+| Samsung 2018 (Tizen 4) | 🔁 variante |
+| Fire TV | ⭐ prima scelta |
+| IPTV Extreme | ⭐ prima scelta |
 
 <details>
 <summary>❓ Perché due playlist</summary>
 
-La Rai trasmette quegli 8 canali in HLS cifrato (AES-128, non DRM), che alcuni player non riproducono. La variante usa la versione DASH in chiaro della Rai, che però non tutti i player supportano e ha qualità fissa (720p/900p).
+Alcuni stream (soprattutto Rai) sono in HLS cifrato (AES-128, non DRM), che i Samsung meno recenti non riproducono. La variante li evita e usa il miglior stream in chiaro, HLS o DASH. La prima scelta li tiene quando offrono più qualità (Rai 1, 2, 3 e Sport a 1080p). Entrambe possono contenere stream DASH: i nomi dei file restano quelli storici per non cambiare gli URL.
 </details>
 
 > `iptv-it.m3u` è il vecchio URL: per ora uguale alla HLS, verrà rimosso.
@@ -39,12 +39,18 @@ Numeri = LCN ufficiale del digitale terrestre ([MIMIT](https://www.mimit.gov.it/
 
 ## 🛠️ Modificare i canali
 
-Le playlist sono generate: si modifica solo [`channels.csv`](channels.csv) (una riga per canale), poi:
+Le playlist sono generate da due file:
+
+- [`channels.csv`](channels.csv): una riga per canale (numero, nome, logo, EPG);
+- [`streams.csv`](streams.csv): uno o più stream per canale, in ordine di preferenza, con risoluzione e bitrate massimi dichiarati, cifratura e user-agent rifiutati.
 
 ```bash
-python3 build.py   # rigenera le playlist
-python3 check.py   # verifica stream e file
+python3 check.py --update   # prova tutti gli stream e aggiorna le misure
+python3 build.py            # sceglie lo stream per ogni dispositivo e rigenera le playlist
+python3 check.py            # verifica stream in uso e alternative
 ```
+
+Uno stream non va su un dispositivo? Scrivi `samsung` o `firetv` nella colonna `non-va-su` e rilancia `build.py`: passa al successivo. Per provarli tutti sulla TV c'è [`iptv-it-test.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-test.m3u): `Rai 2 #3` è il terzo stream di Rai 2 in `streams.csv`.
 
 La CI controlla ogni PR; ogni modifica ai canali crea una [release](../../releases) con il changelog.
 

@@ -2,7 +2,7 @@ name: release
 on:
   push:
     branches: [main]
-    paths: [channels.csv]
+    paths: [channels.csv, streams.csv, build.py]
 permissions:
   contents: write
 concurrency: release
@@ -33,10 +33,10 @@ jobs:
               python3 check.py --diff old.m3u "$f"
             done
             printf '\n## Modifiche\n\n'
-            git log --format='- %s' ${prev:+$prev..}HEAD -- channels.csv build.py
+            git log --format='- %s' ${prev:+$prev..}HEAD -- channels.csv streams.csv build.py
             raw="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main"
             printf '\n## URL playlist\n\n| Playlist | URL |\n|---|---|\n'
-            printf '| HLS | `%s/iptv-it-hls.m3u` |\n| DASH | `%s/iptv-it-dash-variant.m3u` |\n' "$raw" "$raw"
+            printf '| Fire TV e altri | `%s/iptv-it-hls.m3u` |\n| Samsung | `%s/iptv-it-dash-variant.m3u` |\n' "$raw" "$raw"
           } > notes.md
           if [ "$(grep -c ': nessuno$' notes.md)" -eq 6 ]; then echo "playlist invariate: nessuna release"; exit 0; fi
           tag=$(date +%Y.%m.%d); n=1; base=$tag
