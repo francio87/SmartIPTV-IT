@@ -23,8 +23,7 @@ TEST = "iptv-it-test.m3u"  # tutti gli stream dei canali con alternative, da pro
 def pick(streams, device):
     """Primo stream vivo e compatibile; altrimenti il primo vivo, poi il primo: un canale non sparisce mai."""
     live = [s for s in streams if s["stato"] != "ko"]
-    fit = [s for s in live if device not in s["non-va-su"].split()
-           and not (device == "samsung" and s["cifratura"])]  # Tizen 4 non riproduce HLS AES-128
+    fit = [s for s in live if device not in s["non-va-su"].split()]
     return (fit or live or streams)[0]
 
 
@@ -52,9 +51,9 @@ def render_test(rows, streams):
 
 def _selftest():
     s = lambda u, **k: dict({"url": u, "stato": "ok", "cifratura": "", "non-va-su": ""}, **k)
-    ss = [s("ko", stato="ko"), s("aes", cifratura="AES-128"), s("no", **{"non-va-su": "samsung"}), s("ok")]
-    assert pick(ss, "firetv")["url"] == "aes" and pick(ss, "samsung")["url"] == "ok"
-    assert pick(ss[:2], "samsung")["url"] == "aes" and pick(ss[:1], "samsung")["url"] == "ko"
+    ss = [s("ko", stato="ko"), s("no", **{"non-va-su": "samsung"}), s("ok")]
+    assert pick(ss, "firetv")["url"] == "no" and pick(ss, "samsung")["url"] == "ok"
+    assert pick(ss[:2], "samsung")["url"] == "no" and pick(ss[:1], "samsung")["url"] == "ko"
 
 
 def load(name):

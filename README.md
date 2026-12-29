@@ -28,7 +28,7 @@ Una non va? Prova l'altra.
 <details>
 <summary>❓ Perché due playlist</summary>
 
-Alcuni stream (soprattutto Rai) sono in HLS cifrato (AES-128, non DRM), che i Samsung meno recenti non riproducono. La variante li evita e usa il miglior stream in chiaro, HLS o DASH. La prima scelta li tiene quando offrono più qualità (Rai 1, 2, 3 e Sport a 1080p). Entrambe possono contenere stream DASH: i nomi dei file restano quelli storici per non cambiare gli URL.
+La Rai trasmette 8 canali (Rai 2, 3, Premium, Gulp, Yoyo, Italiana, Sport, Radio 2) in HLS cifrato (AES-128, non DRM), che alcuni player non riproducono. La variante usa la versione DASH in chiaro della Rai, con qualità fissa (720p/900p).
 </details>
 
 > `iptv-it.m3u` è il vecchio URL: per ora uguale alla HLS, verrà rimosso.
