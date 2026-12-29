@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Verifica autonoma delle playlist (iptv-it-hls.m3u, iptv-it-dash-variant.m3u). Solo stdlib Python 3.8+, nessuna AI.
+"""Verifica autonoma delle playlist iptv-it-*.m3u. Solo stdlib Python 3.8+ (ffmpeg solo per --sync), nessuna AI.
 
 Uso:   python3 check.py                  # report su stdout
        python3 check.py --offline        # solo controlli sui file, senza rete (CI)
        python3 check.py --telegram       # + notifica (env TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
        python3 check.py --changes-only   # stdout solo se il report cambia (scheduler, cron)
-       python3 check.py --update         # prova tutti gli stream di streams.csv con piu' user-agent e aggiorna le misure
+       python3 check.py --update         # prova tutti gli stream di streams.csv e candidati.csv con piu' user-agent e aggiorna le misure
+       python3 check.py --sync           # misura il ritardo audio/video degli stream con ritardo-ms compilato
+                                         # (con --update lo scrive in streams.csv) e riprova i candidati
        python3 check.py --diff OLD NEW   # canali aggiunti/rimossi/modificati (file o URL), in markdown
 Exit:  0 nessun problema confermato, 1 problemi confermati, 2 esito non affidabile (rete).
 
@@ -18,19 +20,23 @@ Anti falsi positivi:
   - se fallisce piu' del 50% dei canali, il problema e' locale: run scartato;
   - un canale e' "rotto" solo dopo N run consecutivi falliti (default 2, stato in .check-state.json).
 Alternative: ogni run prova anche gli stream di streams.csv non in uso; se un canale si rompe, il report
-indica quale alternativa funziona. Un'alternativa ferma non genera notifiche.
+indica quale alternativa funziona, o in mancanza quale candidato, con il numero della playlist di debug.
+Un'alternativa ferma non genera notifiche.
 Numerazione: le playlist sono generate da channels.csv (LCN ufficiale MIMIT, colonna fonte);
 avvisa se il MIMIT pubblica una tabella nuova non ancora recepita.
 """
 import argparse
+import array
 import concurrent.futures as cf
 import csv
 import json
+import math
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -48,6 +54,8 @@ UAS = {  # alcuni server filtrano lo user-agent: dispositivi di riferimento + pl
 }
 CANARIES = ["https://www.google.com/generate_204", "https://www.cloudflare.com/cdn-cgi/trace", "https://www.rai.it/"]
 TIMEOUT = 20
+MAX_DELAY = 500  # ms: oltre, audio e video sono visibilmente sfasati e lo stream diventa l'ultima scelta
+PLAYLISTS = ("iptv-it-hls.m3u", "iptv-it-hls-dash.m3u", "iptv-it-hls-dash-samsung.m3u")
 MIMIT_PAGE = ("https://www.mimit.gov.it/it/comunicazioni/televisione/"
               "fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali")
 
@@ -119,12 +127,16 @@ def lint(chans):
     return errs
 
 
-def lint_streams(rows, streams):
-    ids, urls = [r["tvg-id"] for r in rows], [s["url"] for s in streams]
+def lint_streams(rows, streams, cands=()):
+    every = [*streams, *cands]
+    ids, urls, nums = [r["tvg-id"] for r in rows], [s["url"] for s in every], [s["id"] for s in every]
     have = {s["tvg-id"] for s in streams}
-    return ([f"streams.csv: tvg-id sconosciuto {i}" for i in sorted(have - set(ids))]
+    return ([f"stream: tvg-id sconosciuto {i}" for i in sorted({s["tvg-id"] for s in every} - set(ids))]
             + [f"streams.csv: nessuno stream per {i}" for i in ids if i not in have]
-            + [f"streams.csv: url duplicato {u}" for u in sorted({u for u in urls if urls.count(u) > 1})])
+            + [f"stream: url duplicato {u}" for u in sorted({u for u in urls if urls.count(u) > 1})]
+            + [f"stream: id mancante o duplicato '{n}'" for n in sorted({n for n in nums if not n.isdigit() or nums.count(n) > 1})]
+            + [f"streams.csv: {s['id']} ha 'movie/' nell'url, Smart IPTV lo tratta come un film" for s in streams
+               if "movie/" in s["url"].lower()])
 
 
 def sibling(path, name):
@@ -133,7 +145,7 @@ def sibling(path, name):
 
 
 def load_csv(path):
-    """channels.csv o streams.csv; assente = lista vuota (controlli relativi saltati)."""
+    """channels.csv, streams.csv o candidati.csv; assente = lista vuota (controlli relativi saltati)."""
     try:
         return list(csv.DictReader(read_text(path).splitlines()))
     except (OSError, Bad):
@@ -323,10 +335,26 @@ def bad_uas(url):
     return [name for name, ua in UAS.items() if not ok(ua)]
 
 
-def update(path, a):
-    """Misura ogni stream di streams.csv e riscrive le colonne stato, tipo, altezza, kbps, cifratura, ua-ko."""
-    streams = load_csv(path)
-    names = {r["tvg-id"]: r["name"] for r in load_csv(sibling(path, "channels.csv"))}
+def save_csv(path, rows):
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, rows[0].keys(), lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def load_state(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def update(src, a):
+    """Misura ogni stream e riscrive le colonne stato, tipo, altezza, kbps, cifratura, ua-ko."""
+    files = {p: load_csv(p) for p in (sibling(src, "streams.csv"), sibling(src, "candidati.csv"))}
+    streams = [s for rows in files.values() for s in rows]
+    names = {r["tvg-id"]: r["name"] for r in load_csv(src)}
     if not streams or not online():
         print("streams.csv assente o nessuna connessione: niente da aggiornare.")
         return 2
@@ -341,18 +369,120 @@ def update(path, a):
     for s in streams:
         u = s["url"]
         s["stato"] = "ko" if u in fails else "ok"
-        s.update(info.get(u, {}))  # se fallisce restano le ultime misure note
+        # se fallisce, o se la playlist non dichiara risoluzione e bitrate, restano gli ultimi valori noti
+        s.update({k: v for k, v in info.get(u, {}).items() if v or k == "cifratura"})
         if u in uas:
             s["ua-ko"] = " ".join(uas[u])
         print(f"{s['stato']} | {names.get(s['tvg-id'], s['tvg-id'])} | {s['tipo']} {s['altezza']}p {s['kbps']} kbps"
               f"{' ' + s['cifratura'] if s['cifratura'] else ''}{' | rifiuta: ' + s['ua-ko'] if s['ua-ko'] else ''}"
               f"{' | ' + fails[u] if u in fails else ''} | {u[:110]}")
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, streams[0].keys(), lineterminator="\n")
-        w.writeheader()
-        w.writerows(streams)
+    for path, rows in files.items():
+        if rows:
+            save_csv(path, rows)
     print(f"\n{len(streams) - len(fails)}/{len(streams)} stream OK. Ora: python3 build.py")
     return 0
+
+
+def lag(a, b, lo, hi):
+    """(correlazione, spostamento) che allinea meglio b ad a."""
+    best = (-2.0, 0)
+    for d in range(lo, hi):
+        i = max(0, -d)
+        n = min(len(a) - i, len(b) - i - d)
+        if n < 500:
+            continue
+        x, y = a[i:i + n], b[i + d:i + d + n]
+        mx, my = sum(x) / n, sum(y) / n
+        sx, sy = math.sqrt(sum((p - mx) ** 2 for p in x)), math.sqrt(sum((q - my) ** 2 for q in y))
+        if sx and sy:
+            best = max(best, (sum((p - mx) * (q - my) for p, q in zip(x, y)) / sx / sy, d))
+    return best
+
+
+def av_series(s, path, secs=100):
+    """Registra lo stream -> (movimento video a 25/s, volume audio a 50/s, inizio video, inizio audio)."""
+    run = lambda *c: subprocess.run(c, capture_output=True, timeout=secs * 3, stdin=subprocess.DEVNULL).stdout
+    # ffmpeg recenti rifiutano i segmenti senza estensione nota, quelli vecchi non hanno l'opzione
+    picky = ["-extension_picky", "0"] if b"extension_picky" in run("ffmpeg", "-v", "error", "-h", "demuxer=hls") else []
+    run("ffmpeg", "-v", "error", "-y", "-rw_timeout", "20000000", "-user_agent", s["user-agent"] or DEFAULT_UA, *picky,
+        "-allowed_extensions", "ALL", "-i", s["url"], "-map", "0:v:0", "-map", "0:a:0", "-t", str(secs), "-c", "copy", path)
+    start = [float(run("ffprobe", "-v", "error", "-select_streams", k, "-show_entries", "stream=start_time", "-of",
+                       "csv=p=0", path).split()[0].strip(b",")) for k in "va"]
+    v = run("ffmpeg", "-v", "error", "-i", path, "-map", "0:v:0", "-vf", "fps=25,scale=32:18,format=gray", "-f", "rawvideo", "-")
+    frames = [v[i:i + 576] for i in range(0, len(v) - 575, 576)]
+    move = [min(40, sum(abs(p - q) for p, q in zip(x, y)) / 576) for x, y in zip(frames, frames[1:])]
+    pcm = run("ffmpeg", "-v", "error", "-i", path, "-map", "0:a:0", "-ac", "1", "-ar", "8000", "-f", "s16le", "-")
+    pcm = array.array("h", pcm[:len(pcm) // 2 * 2])
+    return move, [math.log1p(sum(map(abs, pcm[i:i + 160])) / 160) for i in range(0, len(pcm) - 160, 160)], *start
+
+
+def av_delay(s, ref):
+    """Ritardo dell'audio sul video in ms, rispetto a ref (stesso canale); None se la misura non e' affidabile."""
+    try:
+        with tempfile.TemporaryDirectory() as d, cf.ThreadPoolExecutor(2) as ex:
+            (va, aa, sva, saa), (vb, ab, svb, sab) = ex.map(av_series, (s, ref), (os.path.join(d, "a.ts"), os.path.join(d, "b.ts")))
+        cv, dv = lag(va, vb, -1900, 1900)
+        video, base = dv / 25 + svb - sva, sab - saa
+        mid = int((video - base) * 50)
+        ca, da = lag(aa, ab, mid - 200, mid + 200)
+        return round(1000 * (da / 50 + base - video)) if min(cv, ca) > 0.9 else None
+    except (IndexError, ValueError, subprocess.TimeoutExpired):  # registrazione fallita o vuota
+        return None
+
+
+def sync(src, a):
+    """Rimisura gli stream con ritardo-ms compilato. Avvisa se un ritardo compare, o se sparisce per --confirm run di fila."""
+    path = sibling(src, "streams.csv")
+    streams, cands, names = load_csv(path), load_csv(sibling(src, "candidati.csv")), {r["tvg-id"]: r["name"] for r in load_csv(src)}
+    if not shutil.which("ffmpeg") or not online():
+        if not a.changes_only:
+            print("--sync richiede ffmpeg e una connessione internet.")
+        return 2
+    rows, late = [s for s in streams if s["ritardo-ms"]], lambda ms: abs(int(ms)) > MAX_DELAY
+
+    def one(s):
+        refs = [r for r in streams if r["tvg-id"] == s["tvg-id"] and r["tipo"] == "hls" and r["stato"] != "ko"
+                and not r["ritardo-ms"]]  # ponytail: niente DASH come riferimento, ffmpeg si blocca sui live Rai
+        if not refs:
+            return None
+        ref = min(refs, key=lambda r: bool(r["cifratura"]))
+        ms = av_delay(s, ref)
+        if ms is not None and late(ms) != late(s["ritardo-ms"]):  # cambiato: si crede solo a due misure concordi
+            again = av_delay(s, ref)
+            ms = again if again is not None and late(again) == late(ms) else None
+        return ms
+
+    with cf.ThreadPoolExecutor(3) as ex:
+        res = list(ex.map(one, rows))
+    state = load_state(a.state)
+    prev, cur, news, lines = state.get("sync", {}), {}, [], []
+    for s, ms in zip(rows, res):
+        name = f"{int(s['id']):03d} {names.get(s['tvg-id'], s['tvg-id'])}"
+        lines.append(f"  - {name}: {'non misurabile' if ms is None else f'{ms} ms'} (in streams.csv: {s['ritardo-ms']})")
+        if ms is None:
+            cur[s["url"]] = prev.get(s["url"], 0)
+        elif late(ms) != late(s["ritardo-ms"]):
+            cur[s["url"]] = prev.get(s["url"], 0) + 1
+            if late(ms) or cur[s["url"]] >= a.confirm:
+                news.append(f"{name}: ritardo audio/video {'comparso' if late(ms) else 'sparito'}")
+        if ms is not None and a.update:
+            s["ritardo-ms"] = str(ms)
+    fails, _ = run_checks(cands, a.retries, a.retry_wait, a.workers) if cands else ({}, {})
+    report = "\n".join(["SmartIPTV-IT: ritardo audio/video", *(f"  ! {n}" for n in news), *lines,
+                        f"Candidati: {len(cands) - len(fails)}/{len(cands)} rispondono"])
+    key = json.dumps(sorted(news)) if news else ""
+    if not a.changes_only or (key and key != state.get("sync_notified")):
+        print(report)
+    if a.telegram and key and key != state.get("sync_notified"):
+        telegram(report)
+    if a.update and rows:
+        save_csv(path, streams)
+    if a.telegram or a.changes_only:
+        state["sync_notified"] = key
+    state.update(sync=cur, candidati_ko=sorted(fails))
+    with open(a.state, "w") as f:
+        json.dump(state, f, indent=1)
+    return 1 if news else 0
 
 
 def online():
@@ -380,7 +510,8 @@ def main():
     ap.add_argument("--playlist", action="append", help="file locale o URL, ripetibile (default: le tre playlist)")
     ap.add_argument("--channels", help="sorgente (default: channels.csv accanto alla prima playlist)")
     ap.add_argument("--offline", action="store_true", help="solo controlli sui file, senza rete")
-    ap.add_argument("--update", action="store_true", help="misura tutti gli stream e aggiorna streams.csv")
+    ap.add_argument("--update", action="store_true", help="misura tutti gli stream e aggiorna i csv")
+    ap.add_argument("--sync", action="store_true", help="misura il ritardo audio/video (richiede ffmpeg)")
     ap.add_argument("--state", default=os.path.join(here, ".check-state.json"))
     ap.add_argument("--confirm", type=int, default=2, help="run consecutivi falliti prima di segnalare (default 2)")
     ap.add_argument("--retries", type=int, default=2)
@@ -392,10 +523,10 @@ def main():
     ap.add_argument("--changes-only", action="store_true",
                     help="stdout vuoto salvo report cambiato (per scheduler che inoltrano lo stdout)")
     a = ap.parse_args()
-    if a.update:
-        return update(os.path.join(here, "streams.csv"), a)
+    if a.sync or a.update:
+        return (sync if a.sync else update)(a.channels or os.path.join(here, "channels.csv"), a)
 
-    playlists = a.playlist or [os.path.join(here, f) for f in ("iptv-it-hls.m3u", "iptv-it-dash-variant.m3u", "iptv-it-firetv.m3u")]
+    playlists = a.playlist or [os.path.join(here, f) for f in PLAYLISTS]
     chans, errs = [], []
     for pl in playlists:  # lint per playlist; stream controllati una volta sola (dedup per URL)
         cs, es = parse(pl)
@@ -405,9 +536,9 @@ def main():
     toks = tokens(chans, a.warn_days)
     numbering = []
     src = a.channels or sibling(playlists[0], "channels.csv")
-    lcn_rows, streams = load_csv(src), load_csv(sibling(src, "streams.csv"))
+    lcn_rows, streams, cands = load_csv(src), load_csv(sibling(src, "streams.csv")), load_csv(sibling(src, "candidati.csv"))
     if streams:
-        errs += lint_streams(lcn_rows, streams)
+        errs += lint_streams(lcn_rows, streams, cands)
     if a.offline:
         print("\n".join(errs) or "file OK")
         return 1 if errs else 0
@@ -427,10 +558,7 @@ def main():
             print(f"{len(fails)}/{len(chans)} canali falliti: probabile problema di rete locale, run scartato.")
         return 2
 
-    try:
-        state = json.load(open(a.state))
-    except (OSError, ValueError):
-        state = {}
+    state = load_state(a.state)
     prev = state.get("fails", {})
     names = {c["url"]: c["name"] for c in chans}
     cur = {u: {"n": prev.get(u, {}).get("n", 0) + 1, "reason": r} for u, r in fails.items()}
@@ -438,8 +566,12 @@ def main():
     ids = {c["url"]: c.get("tvg-id") for c in chans}
 
     def alt(u):
-        ok = [s["url"] for s in alts if s["tvg-id"] == ids[u] and s["url"] not in allfails]
-        return f"\n    alternativa OK: {ok[0]}" if ok else "\n    nessuna alternativa funzionante" if alts else ""
+        ok = [s for s in alts if s["tvg-id"] == ids[u] and s["url"] not in allfails]
+        mine = [s for s in cands if s["tvg-id"] == ids[u]] if not ok else []
+        dead = run_checks(mine, 0, 0, a.workers)[0] if mine else {}
+        ok, kind = ok or [s for s in mine if s["url"] not in dead], "alternativa" if ok else "candidato da provare"
+        return (f"\n    {kind} OK: {int(ok[0]['id']):03d} {ok[0]['url']}" if ok
+                else "\n    nessuna alternativa funzionante" if alts else "")
 
     broken = [f"{names[u]}: {v['reason']} ({v['n']} run){alt(u)}" for u, v in cur.items() if v["n"] >= a.confirm]
     watch = [f"{names[u]}: {v['reason']} ({v['n']}/{a.confirm})" for u, v in cur.items() if v["n"] < a.confirm]
@@ -540,8 +672,12 @@ def _selftest():
         assert probe("h://e", "")["cifratura"] == "AES-128"
     finally:
         fetch = real
-    e = lint_streams([{"tvg-id": "a"}, {"tvg-id": "b"}], [{"tvg-id": "a", "url": "u"}, {"tvg-id": "z", "url": "u"}])
-    assert len(e) == 3, e
+    e = lint_streams([{"tvg-id": "a"}, {"tvg-id": "b"}], [{"id": "1", "tvg-id": "a", "url": "u"}],
+                     [{"id": "1", "tvg-id": "z", "url": "u"}])
+    assert len(e) == 4, e  # tvg-id sconosciuto, canale senza stream, url e id duplicati
+    noise = [(i * i * 7919 + i * 104729) % 1009 for i in range(1500)]
+    corr, d = lag(noise[40:1300], noise, -100, 100)
+    assert d == 40 and corr > 0.99, (corr, d)
     print("selftest ok")
 
 

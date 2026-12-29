@@ -14,46 +14,63 @@ Canali italiani in chiaro, testati su [Smart IPTV](https://siptv.app).
 
 | | Playlist | Quando |
 | --- | --- | --- |
-| ⭐ | [`iptv-it-hls.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-hls.m3u) | prima scelta: solo HLS, va sulla maggior parte dei player |
-| 🔁 | [`iptv-it-dash-variant.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-dash-variant.m3u) | Samsung, o se qualche canale Rai non parte |
-| 🔥 | [`iptv-it-firetv.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-firetv.m3u) | Fire TV: qualità migliore, HLS e DASH |
+| ⭐ | [`iptv-it-hls.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-hls.m3u) | solo HLS: va sulla maggior parte dei player |
+| 🔥 | [`iptv-it-hls-dash.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-hls-dash.m3u) | HLS e DASH: qualità migliore, se il player legge il DASH |
+| 🔁 | [`iptv-it-hls-dash-samsung.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-hls-dash-samsung.m3u) | HLS e DASH, senza gli stream che i Samsung non riproducono |
+| 🧪 | [`iptv-it-debug.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-debug.m3u) | tutti gli stream trovati, solo per le prove |
 
 Una non va? Prova un'altra.
 
 | 📱 Dispositivo | Playlist |
 | --- | --- |
-| Samsung 2018 (Tizen 4) | 🔁 variante |
-| Fire TV | 🔥 Fire TV |
-| IPTV Extreme | ⭐ prima scelta |
+| Samsung 2018 (Tizen 4) | 🔁 Samsung |
+| Xiaomi / Fire TV | 🔥 HLS e DASH |
+| IPTV Extreme | ⭐ solo HLS |
 
 <details>
 <summary>❓ Perché più playlist</summary>
 
-Alcuni player non riproducono l'HLS cifrato (AES-128, non DRM) che la Rai usa per diversi canali; altri non riproducono il DASH. Ogni playlist usa lo stream migliore tra quelli che il suo dispositivo supporta.
+Alcuni player non riproducono certi stream HLS cifrati della Rai (AES-128, non DRM); altri non riproducono il DASH. Ogni playlist usa lo stream migliore tra quelli che il suo dispositivo supporta. Dettagli in [`NOTE.md`](NOTE.md).
 </details>
-
-> `iptv-it.m3u` è il vecchio URL: per ora uguale alla HLS, verrà rimosso.
 
 ## 🔢 Numerazione e guida
 
 Numeri = LCN ufficiale del digitale terrestre ([MIMIT](https://www.mimit.gov.it/it/comunicazioni/televisione/fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali)). `tvg-id` = codici EPG di Smart IPTV.
 
+## 🧪 Un canale non va?
+
+Carica la playlist di debug e prova le altre voci dello stesso canale. Ogni nome dice cosa stai guardando:
+
+`007b Rai 2 HLS 1080p AES UA-HbbTV`
+
+| Parte | Significato |
+| --- | --- |
+| `007` | numero dello stream: è suo per sempre, anche se la playlist cambia |
+| `b` | stesso stream con un altro user-agent |
+| `HLS` / `DASH`, `1080p` | tipo e risoluzione massima dichiarata |
+| `AES` | cifrato, non DRM |
+| `UA-TV` | user-agent del dispositivo; altrimenti quello indicato |
+| `CAND` | candidato: risponde, ma non è ancora verificato |
+| `KO` | fermo all'ultima verifica |
+
 ## 🛠️ Modificare i canali
 
-Le playlist sono generate da due file:
+Le playlist sono generate da tre file:
 
 - [`channels.csv`](channels.csv): una riga per canale (numero, nome, logo, EPG);
-- [`streams.csv`](streams.csv): uno o più stream per canale, in ordine di preferenza, con risoluzione e bitrate massimi dichiarati, cifratura e user-agent rifiutati.
+- [`streams.csv`](streams.csv): stream in uso e riserve, in ordine di preferenza, con misure ed esito delle prove sui dispositivi;
+- [`candidati.csv`](candidati.csv): altri stream trovati, solo nella playlist di debug. Per usarne uno si sposta la riga in `streams.csv`.
 
 ```bash
-python3 check.py --update   # prova tutti gli stream e aggiorna le misure
-python3 build.py            # sceglie lo stream per ogni dispositivo e rigenera le playlist
-python3 check.py            # verifica stream in uso e alternative
+python3 check.py --update          # prova tutti gli stream e aggiorna le misure
+python3 check.py --sync --update   # misura il ritardo audio/video (richiede ffmpeg)
+python3 build.py                   # sceglie lo stream per ogni dispositivo e rigenera le playlist
+python3 check.py                   # verifica stream in uso e riserve
 ```
 
-Uno stream non va su un dispositivo? Scrivi `samsung` o `firetv` nella colonna `non-va-su` e rilancia `build.py`: passa al successivo. Per provarli tutti sulla TV c'è [`iptv-it-test.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-test.m3u): una voce numerata per stream, con tipo, risoluzione massima e user-agent nel nome (`UA-TV` = quello del dispositivo).
+Uno stream non va su un dispositivo? Scrivi `samsung` o `firetv` nella colonna `non-va-su` e rilancia `build.py`: passa al successivo. Se va, scrivilo in `va-su`. Con un ritardo audio oltre 500 ms uno stream si usa solo se non c'è altro.
 
-La CI controlla ogni PR; ogni modifica ai canali crea una [release](../../releases) con il changelog.
+La CI controlla ogni PR; quando cambia una playlist, una [release](../../releases) le pubblica tutte con il changelog.
 
 ## 🙏 Crediti
 
