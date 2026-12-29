@@ -19,6 +19,7 @@ jobs:
       - run: python3 check.py --selftest
       - run: python3 build.py && python3 build.py --check
       - run: python3 check.py --offline
+      # Il commit della CI resta senza controlli (GitHub chiede di approvarli a mano): il contenuto e' gia' verificato qui sopra.
       - name: Save generated playlists  # su main lo fa release.yml; dai fork non si puo' scrivere
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
