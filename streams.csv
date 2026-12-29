@@ -141,7 +141,7 @@ id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko
 277,RadioFreccia.it,https://streamcdnb1-dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S3160845/0tuSetc8UFkF/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,"verificato 2026-12-29: logo, ritardo 0 ms"
 153,BIKE.it,https://018e1901ad234f04ae16388eda6778e5.msvdn.net/live/S94763187/reFXDHQfBndw/playlist.m3u8,,,,ok,hls,1080,3920,,,,
 154,ByoBlu.it,https://db142859fd5541b09de25d6507f1f2d3.msvdn.net/live/S17501676/oIxAsgEEA46M/playlist.m3u8,,,,ok,hls,1080,1266,,,,
-155,RDS-social.it,https://stream.rdstv.radio/index.m3u8,,,,ok,hls,1080,9612,,,,
+155,RDS.it,https://stream.rdstv.radio/index.m3u8,,,,ok,hls,1080,9612,,,,
 156,RadioZeta.it,https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S9346184/XEx1LqlYbNic/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,
 280,RadioZeta.it,https://streamcdnb1-dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S9346184/XEx1LqlYbNic/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,"verificato 2026-12-29: logo, ritardo 0 ms"
 157,RTL102.5News.it,https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S38122967/2lyQRIAAGgRR/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,
