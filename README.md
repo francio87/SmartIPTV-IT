@@ -35,7 +35,7 @@ Alcuni player non riproducono certi stream HLS cifrati della Rai (AES-128, non D
 
 ## 🔢 Numerazione e guida
 
-Numeri = LCN ufficiale del digitale terrestre ([MIMIT](https://www.mimit.gov.it/it/comunicazioni/televisione/fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali)). `tvg-id` = codici EPG di Smart IPTV.
+Numeri = LCN ufficiale del digitale terrestre ([MIMIT](https://www.mimit.gov.it/it/comunicazioni/televisione/fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali)). `tvg-id` = codici EPG di Smart IPTV. RDS Social TV usa la guida esterna Open EPG (`x-tvg-url`): al caricamento della playlist su Smart IPTV attivare **Detect EPG**.
 
 ## 🧪 Un canale non va?
 
