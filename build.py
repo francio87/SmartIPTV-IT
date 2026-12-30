@@ -24,6 +24,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUTPUTS = {"iptv-it-hls.m3u": "hls", "iptv-it-hls-dash.m3u": "firetv", "iptv-it-hls-dash-samsung.m3u": "samsung"}
 DEBUG = "iptv-it-debug.m3u"  # tutti gli stream, candidati compresi, da provare sulla TV
 
+# guida esterna per i canali senza codice Smart IPTV
+EPG = "https://www.open-epg.com/files/italy.xml.gz"
+
 
 def pick(streams, device):
     """Primo stream vivo e compatibile; altrimenti il primo vivo, poi il primo: un canale non sparisce mai."""
@@ -41,7 +44,7 @@ def entry(r, s, name, lcn=True):
 
 
 def render(rows, streams, device):
-    return "#EXTM3U\n" + "".join(entry(r, pick(streams[r["tvg-id"]], device), r["name"]) for r in rows)
+    return f'#EXTM3U x-tvg-url="{EPG}"\n' + "".join(entry(r, pick(streams[r["tvg-id"]], device), r["name"]) for r in rows)
 
 
 def render_debug(rows, streams, cands):
