@@ -29,10 +29,11 @@ def streams(entries):
 
 
 def touched(old, new):
-    """Voci di debug dei canali con stream diversi, o con una scelta diversa su almeno un dispositivo."""
+    """Voci di debug dei canali con stream nuovi, o con una scelta diversa su almeno un dispositivo.
+    Uno stream solo tolto non conta: non c'e' niente da provare."""
     o, n = ({f: channels(t) for f, t in x.items()} for x in (old, new))
     return [e for c, es in n[DEBUG].items()
-            if streams(es) != streams(o[DEBUG].get(c, []))
+            if streams(es) - streams(o[DEBUG].get(c, []))
             or any(n[f].get(c) != o[f].get(c) for f in OUTPUTS) for e in es]
 
 
@@ -64,6 +65,8 @@ def _selftest():
     assert names() == names(("7", old, old)) == none + base
     # solo misure diverse: niente da provare
     assert names(("7", old, tree(a.replace("720", "1080") + b, e("a", "A", "u1") + e("b", "B", "u2")))) == none + base
+    # una riserva tolta: niente da provare
+    assert names(("7", old, tree(a + e("b", "002 B HLS", "u2"), old["iptv-it-hls.m3u"][8:]))) == none + base
     # stessi stream, scelta diversa: tutti gli stream del canale; piu' un canale nuovo in un'altra PR
     swap = tree(a + b, e("a", "A", "u1") + e("b", "B", "u3"))
     add = tree(a + b + e("c", "004 C, D HLS", "u4"), old["iptv-it-hls.m3u"][8:] + e("c", "C, D", "u4"))
