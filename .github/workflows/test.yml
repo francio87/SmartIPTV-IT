@@ -1,0 +1,55 @@
+# Pubblica sul branch "test" la playlist di debug con in cima i canali toccati dalle PR aperte: l'URL per la TV resta sempre lo stesso.
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+concurrency:  # ogni run rilegge tutte le PR: basta l'ultimo
+  group: test-playlist
+  cancel-in-progress: true
+jobs:
+  publish:
+    # dai fork il token non puo' scrivere, e il loro codice qui non va eseguito
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.action == 'closed' && 'main' || '' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 build_test.py --selftest
+      - name: Publish test playlist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          W: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          tree() { git worktree add -q --detach "$W/$1" "$2" && python3 "$W/$1/build.py"; }
+          tree stable origin/main
+          gh pr list --state open --limit 100 --json number,headRefOid,isCrossRepository \
+            -q 'sort_by(.number)[] | select(.isCrossRepository | not) | "\(.number) \(.headRefOid)"' > "$W/prs"
+          args=()
+          while read -r n sha; do
+            # confronto con il punto di partenza della PR: le novita' di main non contano
+            if base=$(git merge-base origin/main "$sha") && tree "$n-old" "$base" && tree "$n-new" "$sha"; then
+              args+=("$n:$W/$n-old:$W/$n-new")
+            else echo "::warning::PR #$n saltata: playlist non generabili"; fi
+          done < "$W/prs"
+          python3 build_test.py "$W/stable" "$W/out" ${args[@]+"${args[@]}"}
+          sed -n 's/^#EXTINF.*group-title="TEST".*",//p' "$W/out/iptv-it-test.m3u"
+          # branch con un solo commit, senza storia
+          export GIT_INDEX_FILE="$W/index"
+          git --work-tree="$W/out" add -A
+          new=$(git write-tree)
+          if [ "$new" = "$(git rev-parse -q --verify 'origin/test^{tree}' || true)" ]; then echo "invariate"; exit 0; fi
+          c=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$new" -m 'Playlist di prova dalle PR aperte')
+          git push -f origin "$c:refs/heads/test"

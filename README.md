@@ -33,6 +33,18 @@ Una non va? Prova un'altra.
 Alcuni player non riproducono certi stream HLS cifrati della Rai (AES-128, non DRM); altri non riproducono il DASH. Ogni playlist usa lo stream migliore tra quelli che il suo dispositivo supporta. Dettagli in [`NOTE.md`](NOTE.md).
 </details>
 
+## 📌 URL fissi sulla TV
+
+Gli URL non cambiano mai: si caricano una volta sola, il contenuto lo aggiorna GitHub.
+
+| Playlist | Contenuto |
+| --- | --- |
+| quella del dispositivo, dalla tabella qui sopra | uno stream per canale |
+| 🧪 [`iptv-it-debug.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/main/iptv-it-debug.m3u) | tutti gli stream |
+| 🚧 [`iptv-it-test.m3u`](https://raw.githubusercontent.com/francio87/SmartIPTV-IT/test/iptv-it-test.m3u) | la playlist di debug, con in cima le PR aperte |
+
+La playlist di prova è uguale per tutti i dispositivi e comprende già quella di debug. In cima, nel gruppo `TEST` e tra due separatori, ci sono tutti gli stream dei canali toccati dalle PR aperte, con il numero della PR davanti al nome di debug: `PR21 285 Frisbee HLS 1080p UA-TV`. Si aggiorna quando una PR viene aperta, modificata o chiusa.
+
 ## 🔢 Numerazione e guida
 
 Numeri = LCN ufficiale del digitale terrestre ([MIMIT](https://www.mimit.gov.it/it/comunicazioni/televisione/fornitori-di-servizi-di-media-audiovisivi-fsma/banda-700-fsma-nazionali)). `tvg-id` = codici EPG di Smart IPTV. RDS Social TV usa la guida esterna Open EPG (`x-tvg-url`): al caricamento della playlist su Smart IPTV attivare **Detect EPG**.
