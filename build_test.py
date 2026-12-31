@@ -26,7 +26,7 @@ def retitle(entry, title):
 
 
 def render_test(stable, prs):
-    out = [retitle(e, lambda name, n=n: f"PR{n} {name}")
+    out = [retitle(e, lambda name, n=n: f"{name} - PR {n}")
            for n, old, new in prs for e in entries(new) if e not in set(entries(old))]
     # mai vuota: un player puo' rifiutare una playlist senza canali
     out = out or [retitle(entries(stable)[0], lambda name: "Nessuna modifica da provare")]
@@ -38,8 +38,8 @@ def _selftest():
     old = '#EXTM3U x-tvg-url="g"\n' + e("A", "u1") + e("B", "u2")
     new = '#EXTM3U x-tvg-url="g"\n' + e("A", "u1") + e("B", "u3") + e("C, D", "u4")
     assert render_test(old, [("7", old, new)]) == (
-        '#EXTM3U x-tvg-url="g"\n#EXTINF:-1 tvg-id="B" group-title="TEST",PR7 B\nu3\n'
-        '#EXTINF:-1 tvg-id="C, D" group-title="TEST",PR7 C, D\nu4\n')
+        '#EXTM3U x-tvg-url="g"\n#EXTINF:-1 tvg-id="B" group-title="TEST",B - PR 7\nu3\n'
+        '#EXTINF:-1 tvg-id="C, D" group-title="TEST",C, D - PR 7\nu4\n')
     for prs in ([], [("7", old, old)]):
         assert entries(render_test(old, prs)) == [
             ('#EXTINF:-1 tvg-id="A" group-title="TEST",Nessuna modifica da provare', "u1")]

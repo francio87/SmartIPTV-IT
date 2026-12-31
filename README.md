@@ -47,7 +47,7 @@ Gli URL non cambiano mai: si caricano una volta sola, il contenuto lo aggiorna G
 | 🔥 HLS e DASH | `https://raw.githubusercontent.com/francio87/SmartIPTV-IT/test/iptv-it-hls-dash.m3u` |
 | 🔁 Samsung | `https://raw.githubusercontent.com/francio87/SmartIPTV-IT/test/iptv-it-hls-dash-samsung.m3u` |
 
-La playlist di prova contiene solo i canali aggiunti o modificati dalle PR aperte, nel gruppo `TEST` e con il numero della PR nel nome (`PR21 Frisbee`). Si aggiorna quando una PR viene aperta, modificata o chiusa. Se non c'è nulla da provare, resta una sola voce che lo dice.
+La playlist di prova contiene solo i canali aggiunti o modificati dalle PR aperte, nel gruppo `TEST` e con il numero della PR nel nome (`Frisbee - PR 21`). Si aggiorna quando una PR viene aperta, modificata o chiusa. Se non c'è nulla da provare, resta una sola voce che lo dice.
 
 ## 🔢 Numerazione e guida
 
