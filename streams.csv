@@ -72,6 +72,8 @@ id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko
 76,Boing.it,https://live03-col.msf.cdn.mediaset.net/live/ch-kb/kb-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
 77,K2.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-2k/2k-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,vlc,,
 78,K2.it,https://live03-col.msf.cdn.mediaset.net/live/ch-2k/2k-clr.isml/manifest_hd.mpd,,samsung,,ok,dash,1080,4800,,,,
+285,Frisbee.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-fk/fk-clr.isml/index.m3u8,,,,ok,hls,1080,5704,,,,
+286,Frisbee.it,https://live03-col.msf.cdn.mediaset.net/live/ch-fk/fk-clr.isml/manifest_hd.mpd,,,,ok,dash,1080,4800,,,,
 79,RaiGulp.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746953&output=7&forceUserAgent=hbbtv&ext=.mpd,,firetv samsung,,ok,dash,900,3523,,vlc ffmpeg,,
 81,RaiGulp.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746953&output=7&forceUserAgent=raiplayappletv,HbbTV/1.6.1,,samsung,ok,hls,720,2793,AES-128,vlc ffmpeg,,
 83,RaiGulp.it,https://raigulp1-push.cdn.netrw.it/rai/dash/live/raigulp/manifest.mpd,,samsung,,ok,dash,900,3523,,,,

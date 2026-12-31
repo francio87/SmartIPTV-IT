@@ -37,7 +37,7 @@ I feed 1080p di `d3k8wzt41aflvx.cloudfront.net` possono avere l'audio sfasato, i
 | `<canale>3-live.akamaized.net` | HLS Rai in chiaro, 720p, senza relinker |
 | `<canale>1-dash-live.akamaized.net` | DASH Rai in chiaro, fino a 900p, senza relinker (Rai 1 è DRM) |
 | `<canale>1-push.cdn.netrw.it/rai/dash` | come sopra, altra CDN |
-| `live02-seg`, `live02-col` `.cdn.mediaset.net` | HLS Mediaset fino a 1080p; anche K2 |
+| `live02-seg`, `live02-col` `.cdn.mediaset.net` | HLS Mediaset fino a 1080p; anche K2 e Frisbee |
 | `live03-col.cdn.mediaset.net` | DASH Mediaset; `manifest_hd.mpd` ha solo il 1080p |
 | `d3k8wzt41aflvx.cloudfront.net`, `cdn-redge.media`, IP diretti | gestore non noto: possono sparire, tenere una riserva |
 
