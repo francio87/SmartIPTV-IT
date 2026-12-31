@@ -219,10 +219,6 @@ https://live03-col.msf.cdn.mediaset.net/live/ch-ts/ts-clr.isml/manifest.mpd
 https://live03-col.msf.cdn.mediaset.net/live/ch-ts/ts-clr.isml/manifest_hd.mpd
 #EXTINF:-1 tvg-id="TwentySeven.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/twentyseven.png" tvg-country="IT" tvg-language="Italiano" group-title="Mediaset",217 27 Twentyseven HLS 720p UA-TV CAND
 https://tvit.leicaflorianrobert.dev/mediaset/twenty-seven/stream.m3u8
-#EXTINF:-1 tvg-id="TV2000.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/tv2000.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",056 TV2000 HLS 1080p UA-TV
-https://hls-live-tv2000.akamaized.net/hls/live/2028510/tv2000/master.m3u8
-#EXTINF:-1 tvg-id="TV2000.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/tv2000.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",057 TV2000 HLS 1080p UA-TV
-https://hls.live2.meride.tv/hls/live/2028947/pu934tjb/playlist.m3u8
 #EXTINF:-1 tvg-id="La7Cinema.it" tvg-logo="https://i.imgur.com/khPweok.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",058 La7 Cinema HLS 720p UA-TV
 http://102.129.186.182:81/la7d/index.m3u8
 #EXTINF:-1 tvg-id="La5.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/la5.png" tvg-country="IT" tvg-language="Italiano" group-title="Mediaset",059 La 5 HLS 1080p UA-TV
@@ -533,8 +529,6 @@ https://raievent10-elem-live.akamaized.net/hls/live/619189/raievent10/raievent10
 https://router.xdevel.com/video0s975363-69/stream/playlist.m3u8
 #EXTINF:-1 tvg-id="GoldTV.it" tvg-logo="https://i.imgur.com/Yzc47k9.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",292 Gold TV HLS 1080p UA-TV
 https://5f11919dca3bd.streamlock.net/goldtv/goldtv/playlist.m3u8
-#EXTINF:-1 tvg-id="TelePadrePio.it" tvg-logo="https://upload.wikimedia.org/wikipedia/en/a/a4/Padre_Pio_TV.jpg" tvg-country="IT" tvg-language="Italiano" group-title="Altro",140 Padre Pio TV HLS 1080p UA-TV
-https://600f07e114306.streamlock.net/PadrePioTV/livestream/playlist.m3u8
 #EXTINF:-1 tvg-id="EQUTV.it" tvg-logo="https://i.imgur.com/qGwFGQ4.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",293 EQUtv HLS 576p UA-TV
 https://livestream-epiqa.akamaized.net/hls/live/2039453/EQUTV/master.m3u8
 #EXTINF:-1 tvg-id="RadioKissKiss.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/radiokisskisstv.png" tvg-country="IT" tvg-language="Italiano" group-title="Radio",141 RADIO KISS KISS TV HLS 720p UA-TV
@@ -569,10 +563,6 @@ https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-q86fh06jebvrx.m3u8?ads.devic
 https://200912.global.ssl.fastly.net/646b335e2291a2022444bb7c/live_abeef7b0903711eeb7c62796fbf7de76/index.m3u8
 #EXTINF:-1 tvg-id="RadioRadioTV.it" tvg-logo="https://i.imgur.com/ZDHBfdI.png" tvg-country="IT" tvg-language="Italiano" group-title="Radio",271 Radio Radio TV HLS 720p UA-TV CAND
 https://200912.global.ssl.fastly.net/646b335e2291a2022444bb7c/live_22f84390fe1411ed919df3da85a483cc/rewind-14400.m3u8
-#EXTINF:-1 tvg-id="MariaVisionItalia.it" tvg-logo="https://i.imgur.com/gP3XAlV.jpeg" tvg-country="IT" tvg-language="Italiano" group-title="Altro",149 Maria Vision HLS 1080p UA-TV
-https://1601580044.rsc.cdn77.org/live/_jcn_/amlst:CHANNEL_2/playlist.m3u8
-#EXTINF:-1 tvg-id="MariaVisionItalia.it" tvg-logo="https://i.imgur.com/gP3XAlV.jpeg" tvg-country="IT" tvg-language="Italiano" group-title="Altro",272 Maria Vision HLS 1080p UA-TV CAND
-https://1601580044.rsc.cdn77.org/live/_jcn_/amls:CHANNEL_2/playlist.m3u8
 #EXTINF:-1 tvg-id="GamberoRosso.it" tvg-logo="https://i.imgur.com/x5cwb1q.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",150 Gambero Rosso HLS 1080p UA-TV
 https://amg14891-amg14891c3-amgplt0165.playout.now3.amagi.tv/playlist/amg14891-amg14891c3-amgplt0165/playlist.m3u8
 #EXTINF:-1 tvg-id="GamberoRosso.it" tvg-logo="https://i.imgur.com/x5cwb1q.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",151 Gambero Rosso HLS ?p AES UA-TV
@@ -607,8 +597,6 @@ https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S9346184/XEx1LqlYbNic/pl
 https://fms.premio.link/fishingtv/playlist.m3u8
 #EXTINF:-1 tvg-id="AutoMotoTV.it" tvg-logo="https://images.pluto.tv/channels/6971fc6dca441014e4600f2c/colorLogoPNG.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",298 AutoMoto TV HLS 1080p UA-TV
 https://d2d70kuzq4qhmm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-nwqkjgrx3umyk/Automoto_IT.m3u8?ads.device_did=test&ads.device_dnt=0&ads.app_domain=x&ads.app_name=x&ads.consent=x&ads.ssai_vendor=SSSLIVE&ads.privacy_values=x&ads.private1=x&ads.service_id=IT2900003UK
-#EXTINF:-1 tvg-id="VaticanMedia.va" tvg-logo="https://i.imgur.com/9cUUx8H.png" tvg-country="IT" tvg-language="Italiano" group-title="Altro",158 Vatican Media HLS 720p UA-TV
-https://r.eu.cdn-redge.media/livehls/oeu/mt/live/vatican_media_europa/live.livx/playlist.m3u8
 #EXTINF:-1 tvg-id="RadioCapitalTv.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/radiocapitaltv.png" tvg-country="IT" tvg-language="Italiano" group-title="Radio",159 Radio Capital TV HLS 720p UA-TV
 https://4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S35394734/Z6U2wGoDYANk/playlist.m3u8
 #EXTINF:-1 tvg-id="M2OTv.it" tvg-logo="https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/radiom2otv.png" tvg-country="IT" tvg-language="Italiano" group-title="Radio",160 M2O TV HLS 1080p UA-TV
