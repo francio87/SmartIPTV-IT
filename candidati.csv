@@ -1,5 +1,4 @@
 id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko,ritardo-ms,note
-172,Rai1.it,https://raievent10-dash-live.akamaized.net/dash/live/664000/raievent10/manifest.mpd,,,,ok,dash,2160,9927,,,,"feed per eventi, non sempre questo canale"
 173,Rai1.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=2606803&output=7,,,,ok,hls,900,3940,AES-128,hbbtv vlc ffmpeg,,
 174,Rai1.it,http://team-tv.co:81/rai1/index.m3u8,,,,ok,hls,720,4870,,,,gestore del feed non noto
 175,Rai1.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=2606803&output=7&forceUserAgent=rainet/4.0.5,,,,ok,hls,720,2793,AES-128,vlc ffmpeg,,
