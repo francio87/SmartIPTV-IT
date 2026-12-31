@@ -46,7 +46,6 @@ id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko
 217,TwentySeven.it,https://tvit.leicaflorianrobert.dev/mediaset/twenty-seven/stream.m3u8,,,,ok,hls,720,3605,,,,gestore del feed non noto
 218,La5.it,https://live03-col.msf.cdn.mediaset.net/live/ch-ka/ka-clr.isml/manifest_hd.mpd,,,,ok,dash,1080,4800,,,,
 219,La5.it,https://tvit.leicaflorianrobert.dev/mediaset/la-5/stream.m3u8,,,,ok,hls,720,3605,,vlc,,gestore del feed non noto
-221,QVC.it,https://qvcit-live5.akamaized.net/hls/live/20001203/livestreamqvcit01cln/1/720p.m3u8,,,,ok,hls,0,,,,,
 222,Cine34.it,https://live03-col.msf.cdn.mediaset.net/live/ch-b6/b6-clr.isml/manifest_hd.mpd,,,,ok,dash,1080,4800,,,,
 223,Cine34.it,https://tvit.leicaflorianrobert.dev/mediaset/cine34/stream.m3u8,,,,ok,hls,720,3605,,,,gestore del feed non noto
 224,Focus.it,https://live03-col.msf.cdn.mediaset.net/live/ch-fu/fu-clr.isml/manifest_hd.mpd,,,,ok,dash,1080,4800,,vlc,,
@@ -74,7 +73,6 @@ id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko
 247,TGCom24.it,https://live03-col.msf.cdn.mediaset.net/live/ch-kf/kf-clr.isml/manifest_hd.mpd,,,,ok,dash,1080,4800,,,,
 248,TGCom24.it,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/tgcom24/live.livx/playlist.m3u8,,,,ok,hls,720,5192,,,,gestore del feed non noto
 249,TGCom24.it,https://tvit.leicaflorianrobert.dev/mediaset/tgcom24/stream.m3u8,,,,ok,hls,720,3605,,,,gestore del feed non noto
-251,CasaItalia53.it,https://liveac115b.b-cdn.net/canale3.smil/chunklist_b1100000.m3u8,,,,ok,hls,720,,AES-128,,,
 252,RaiStoria.it,https://raistoria1-push.cdn.netrw.it/rai/dash/live/raistoria/manifest.mpd,,,,ok,dash,900,3584,,,,
 253,RaiStoria.it,http://team-tv.co:81/raistoria/index.m3u8,,,,ok,hls,720,4790,,,,gestore del feed non noto
 254,RaiStoria.it,https://mediapolis.rai.it/relinker/relinkerServlet.htm?cont=746990&output=7&forceUserAgent=raiplayappletv,,,,ok,hls,720,2851,AES-128,vlc ffmpeg,,
