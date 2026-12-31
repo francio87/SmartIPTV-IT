@@ -1,4 +1,4 @@
-# Pubblica sul branch "test" i canali cambiati dalle PR aperte: gli URL per la TV restano sempre gli stessi.
+# Pubblica sul branch "test" la playlist di debug con in cima i canali toccati dalle PR aperte: l'URL per la TV resta sempre lo stesso.
 name: test
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 build_test.py --selftest
-      - name: Publish test playlists
+      - name: Publish test playlist
         env:
           GH_TOKEN: ${{ github.token }}
           W: ${{ runner.temp }}
@@ -44,7 +44,7 @@ jobs:
             else echo "::warning::PR #$n saltata: playlist non generabili"; fi
           done < "$W/prs"
           python3 build_test.py "$W/stable" "$W/out" ${args[@]+"${args[@]}"}
-          grep -H '^#EXTINF' "$W"/out/*.m3u | sed 's/.*\/\(.*\.m3u\):.*",/\1: /'
+          sed -n 's/^#EXTINF.*group-title="TEST".*",//p' "$W/out/iptv-it-test.m3u"
           # branch con un solo commit, senza storia
           export GIT_INDEX_FILE="$W/index"
           git --work-tree="$W/out" add -A
