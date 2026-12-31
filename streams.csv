@@ -47,8 +47,6 @@ id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko
 53,Cielo.it,https://hlslive-web-gcdn-skycdn-it.akamaized.net/TACT/11219/cieloweb/master.m3u8?hdnts=st=1764666351~exp=1829466206~acl=/*~hmac=b0e9165b6c55027903ad103c8219f363d8765eb300c0d9a339e9767fc3509556,,samsung,,ok,hls,480,3096,,,,
 54,TwentySeven.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-ts/ts-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
 55,TwentySeven.it,https://live03-col.msf.cdn.mediaset.net/live/ch-ts/ts-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
-56,TV2000.it,https://hls-live-tv2000.akamaized.net/hls/live/2028510/tv2000/master.m3u8,,samsung,,ok,hls,1080,3344,,,,
-57,TV2000.it,https://hls.live2.meride.tv/hls/live/2028947/pu934tjb/playlist.m3u8,,samsung,,ok,hls,1080,3344,,,,
 58,La7Cinema.it,http://102.129.186.182:81/la7d/index.m3u8,,samsung,,ok,hls,720,4840,,,,
 59,La5.it,https://live02-seg.msf.cdn.mediaset.net/live/ch-ka/ka-clr.isml/index.m3u8,,samsung,,ok,hls,1080,5704,,,,
 60,La5.it,https://live03-col.msf.cdn.mediaset.net/live/ch-ka/ka-clr.isml/manifest.mpd,,samsung,,ok,dash,1080,4800,,,,su samsung la qualità sale lentamente
@@ -136,7 +134,6 @@ id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko
 291,Rai4K.it,https://raievent10-elem-live.akamaized.net/hls/live/619189/raievent10/raievent10/playlist.m3u8,,firetv samsung,,ok,hls,2160,11862,,,,
 139,CusanoItaliaTV.it,https://router.xdevel.com/video0s975363-69/stream/playlist.m3u8,,,,ok,hls,1080,2815,,,,
 292,GoldTV.it,https://5f11919dca3bd.streamlock.net/goldtv/goldtv/playlist.m3u8,,firetv samsung,,ok,hls,1080,1217,,,,
-140,TelePadrePio.it,https://600f07e114306.streamlock.net/PadrePioTV/livestream/playlist.m3u8,,,,ok,hls,1080,2112,,,,
 293,EQUTV.it,https://livestream-epiqa.akamaized.net/hls/live/2039453/EQUTV/master.m3u8,,firetv samsung,,ok,hls,576,1443,,,,
 141,RadioKissKiss.it,https://kk.fluid.stream/KKMulti/smil:KissKissTV.smil/playlist.m3u8,,,,ok,hls,720,3128,,,,
 142,RadioKissKiss.it,https://59253971be783.streamlock.net/KissKissTV/KissKissTV.stream/playlist.m3u8,,,,ok,hls,360,1155,,,,
@@ -151,7 +148,6 @@ id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko
 307,BeJoyKids.it,https://stream.paroledivita.org/bejoy.m3u8,,firetv samsung,,ok,hls,1080,4300,,,,
 308,BeJoyKids.it,https://sis-global.prod.samsungtv.plus/v1/tvpprd/sc-q86fh06jebvrx.m3u8?ads.device_did=test&ads.device_dnt=0&ads.app_domain=x&ads.app_name=x&ads.consent=x&ads.ssai_vendor=SSSLIVE&ads.privacy_values=x&ads.private1=x&ads.service_id=IT2600014Z6&coppa=1,,firetv samsung,,ok,hls,1080,7290,,,,
 148,RadioRadioTV.it,https://200912.global.ssl.fastly.net/646b335e2291a2022444bb7c/live_abeef7b0903711eeb7c62796fbf7de76/index.m3u8,,,,ok,hls,720,1500,,,,
-149,MariaVisionItalia.it,https://1601580044.rsc.cdn77.org/live/_jcn_/amlst:CHANNEL_2/playlist.m3u8,,,,ok,hls,1080,1428,,,,
 150,GamberoRosso.it,https://amg14891-amg14891c3-amgplt0165.playout.now3.amagi.tv/playlist/amg14891-amg14891c3-amgplt0165/playlist.m3u8,,firetv samsung,,ok,hls,1080,5060,,,,
 151,GamberoRosso.it,https://jmp2.uk/plu-6971fc07c945e6e4e5bc46bf.m3u8,,,,ok,hls,0,3321,AES-128,,,
 152,RadioFreccia.it,https://dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S3160845/0tuSetc8UFkF/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,
@@ -163,7 +159,6 @@ id,tvg-id,url,user-agent,va-su,non-va-su,stato,tipo,altezza,kbps,cifratura,ua-ko
 280,RadioZeta.it,https://streamcdnb1-dd782ed59e2a4e86aabf6fc508674b59.msvdn.net/live/S9346184/XEx1LqlYbNic/playlist_video.m3u8,,,,ok,hls,1080,3256,,,,"verificato 2026-12-29: logo, ritardo 0 ms"
 297,ItalianFishingTV.it,https://fms.premio.link/fishingtv/playlist.m3u8,,firetv samsung,,ok,hls,1080,4670,,,,
 298,AutoMotoTV.it,https://d2d70kuzq4qhmm.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-nwqkjgrx3umyk/Automoto_IT.m3u8?ads.device_did=test&ads.device_dnt=0&ads.app_domain=x&ads.app_name=x&ads.consent=x&ads.ssai_vendor=SSSLIVE&ads.privacy_values=x&ads.private1=x&ads.service_id=IT2900003UK,,firetv samsung,,ok,hls,1080,5130,,,,
-158,VaticanMedia.va,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/vatican_media_europa/live.livx/playlist.m3u8,,,,ok,hls,720,5192,,,,
 159,RadioCapitalTv.it,https://4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S35394734/Z6U2wGoDYANk/playlist.m3u8,,,,ok,hls,720,2658,,,,
 160,M2OTv.it,https://4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S62628868/uhdWBlkC1AoO/playlist.m3u8,,,,ok,hls,1080,3462,,,,
 281,M2OTv.it,https://streamcdnb2-4c4b867c89244861ac216426883d1ad0.msvdn.net/live/S62628868/uhdWBlkC1AoO/playlist.m3u8,,,,ok,hls,1080,3462,,,,"verificato 2026-12-29: logo, ritardo 0 ms"

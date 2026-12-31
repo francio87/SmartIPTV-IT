@@ -16,7 +16,6 @@ lcn,tvg-id,name,group,logo,marchio,fonte
 25,RaiPremium.it,Rai Premium,Rai,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/raipremium.png,Rai Premium HD,LCN_15122026.pdf
 26,Cielo.it,Cielo,Sky,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/cielo.png,CIELO,LCN_15122026.pdf
 27,TwentySeven.it,27 Twentyseven,Mediaset,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/twentyseven.png,TWENTY SEVEN,LCN_15122026.pdf
-28,TV2000.it,TV2000,Altro,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/tv2000.png,TV 2000,LCN_15122026.pdf
 29,La7Cinema.it,La7 Cinema,Altro,https://i.imgur.com/khPweok.png,La7 cinema,LCN_15122026.pdf
 30,La5.it,La 5,Mediaset,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/la5.png,LA 5,LCN_15122026.pdf
 31,RealTime.it,Real Time,Discovery,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/realtime.png,Discovery REAL TIME,LCN_15122026.pdf
@@ -60,7 +59,6 @@ lcn,tvg-id,name,group,logo,marchio,fonte
 101,Rai4K.it,Rai 4K,Rai,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/rai4k.png,Rai 4K,LCN_15122026.pdf
 122,CusanoItaliaTV.it,Canale 122,Altro,https://i.imgur.com/fOluzuE.png,CANALE 122 HD,LCN_15122026.pdf
 128,GoldTV.it,Gold TV,Altro,https://i.imgur.com/Yzc47k9.png,Gold Tv Italia,LCN_15122026.pdf
-145,TelePadrePio.it,Padre Pio TV,Altro,https://upload.wikimedia.org/wikipedia/en/a/a4/Padre_Pio_TV.jpg,Padre Pio Tv,LCN_15122026.pdf
 151,EQUTV.it,EQUtv,Altro,https://i.imgur.com/qGwFGQ4.png,EQUTV,LCN_15122026.pdf
 158,RadioKissKiss.it,RADIO KISS KISS TV,Radio,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/radiokisskisstv.png,Radio Kiss Kiss TV,LCN_15122026.pdf
 202,RaiRadio2.it,Rai Radio 2 Visual,Radio,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/rairadio2visual.png,Rai Radio 2 Visual HD,LCN_15122026.pdf
@@ -70,7 +68,6 @@ lcn,tvg-id,name,group,logo,marchio,fonte
 236,ManGa.it,Man-ga,Altro,https://i.imgur.com/8a6WYU2.png,MAN-GA,LCN_15122026.pdf
 247,BeJoyKids.it,BeJoy.kids,Altro,https://bejoy.kids/wp-content/uploads/2025/09/Logo_Bejoy-640x217.png,BeJoy.kids,LCN_15122026.pdf
 253,RadioRadioTV.it,Radio Radio TV,Radio,https://i.imgur.com/ZDHBfdI.png,RADIO RADIO TV,LCN_15122026.pdf
-255,MariaVisionItalia.it,Maria Vision,Altro,https://i.imgur.com/gP3XAlV.jpeg,MARIA VISION,LCN_15122026.pdf
 257,GamberoRosso.it,Gambero Rosso,Altro,https://i.imgur.com/x5cwb1q.png,GAMBERO ROSSO,LCN_15122026.pdf
 258,RadioFreccia.it,RADIO FRECCIA,Radio,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/radiofrecciatv.png,RADIOFRECCIA,LCN_15122026.pdf
 259,BIKE.it,Bike Channel,Altro,https://i.imgur.com/WrNxg2k.png,Bike Channel,LCN_15122026.pdf
@@ -79,7 +76,6 @@ lcn,tvg-id,name,group,logo,marchio,fonte
 266,RadioZeta.it,RADIO ZETA,Radio,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/radiozetatv.png,RADIO ZETA TV,LCN_15122026.pdf
 441,ItalianFishingTV.it,Italian Fishing TV,Altro,https://i.imgur.com/qrn6tUO.png,ITALIAN FISHING TV,Digital-Forum 10/12/2026
 510,AutoMotoTV.it,AutoMoto TV,Altro,https://images.pluto.tv/channels/6971fc6dca441014e4600f2c/colorLogoPNG.png,AutoMoto,LCN_15122026.pdf
-555,VaticanMedia.va,Vatican Media,Altro,https://i.imgur.com/9cUUx8H.png,CTV VATICAN MEDIA,LCN_15122026.pdf
 713,RadioCapitalTv.it,Radio Capital TV,Radio,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/radiocapitaltv.png,RADIO CAPITAL,LCN_15122026.pdf
 715,M2OTv.it,M2O TV,Radio,https://cdn.jsdelivr.net/gh/pasq96/IPTV-Italia/logos/radiom2otv.png,M2O,LCN_15122026.pdf
 739,RTL1025Traffic.it,RTL 102.5 Traffic,Radio,https://i.imgur.com/EBftMcB.png,RTL 102.5 TRAFFIC,LCN_15122026.pdf
